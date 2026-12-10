@@ -226,7 +226,7 @@ describe('Tier 3: Cross-Feature Combinations', () => {
       }
     });
 
-    it('3.3.2: All 42 apartment units in floors.ts have a valid Kuula 360 tour URL in unit-tours.ts', async () => {
+    it('3.3.2: All apartment units except the temporarily unpublished 1602 have a Kuula 360 URL', async () => {
       const floorsModule = await import('../../src/data/floors.js');
       const toursModule = await import('../../src/data/unit-tours.js');
       const apartmentUnits = floorsModule.floorsData.flatMap(f => f.units).filter(u => u.type === 'apartment' || u.assetId);
@@ -234,6 +234,10 @@ describe('Tier 3: Cross-Feature Combinations', () => {
 
       for (const unitId of uniqueUnitIds) {
         const tour = toursModule.unitTourUrls[unitId];
+        if (unitId === '1602') {
+          assert.equal(tour, undefined);
+          continue;
+        }
         assert.ok(tour, `Unit ${unitId} must have an entry in unitTourUrls`);
         assert.ok(
           tour.startsWith('https://kuula.co/'),
