@@ -45,8 +45,24 @@ export const unitTourUrls: Record<string, string> = {
   '1402': kuulaTour('7dX5F'),
   '1601': kuulaTour('7dX5K'),
   '1502': kuulaTour('7dXpt'),
-  '1602': kuulaTour('7dX0x'),
   '1403': kuulaTour('7dDpv'),
   '1503': kuulaTour('7dD0m'),
   '1603': kuulaTour('7dD36'),
 };
+
+// Retire the outdated 1602 collection even if a managed listing still links to it.
+const retiredKuulaCollections = new Set(['7dX0x']);
+
+export function isPublishableTourTarget(target?: string | null): target is string {
+  if (!target) return false;
+  try {
+    const url = new URL(target);
+    const collection = url.pathname.match(/^\/share\/collection\/([^/]+)/)?.[1];
+    if (['kuula.co', 'www.kuula.co'].includes(url.hostname) && collection) {
+      return !retiredKuulaCollections.has(decodeURIComponent(collection));
+    }
+  } catch {
+    // Existing internal tour targets can be relative paths.
+  }
+  return true;
+}

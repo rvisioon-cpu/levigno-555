@@ -3,6 +3,7 @@ import { useState, useEffect, useMemo, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { Play } from 'lucide-react';
 import { getTours, type Tour } from '@/data/tours';
+import { isPublishableTourTarget } from '@/data/unit-tours';
 import { getManagedPublicTours } from '@/app/actions/tours';
 import { usePublicSettings } from '@/hooks/usePublicSettings';
 import { getAssetUrl } from '@/utils/assets';
@@ -19,12 +20,12 @@ const RecorridosContent = () => {
   const [managedTours, setManagedTours] = useState<Tour[] | null>(null);
   const { units } = usePublicSettings();
   const tours = useMemo(() => {
-    if (managedTours && managedTours.length > 0) return managedTours;
+    if (managedTours && managedTours.length > 0) return managedTours.filter(tour => isPublishableTourTarget(tour.target));
     return getTours().flatMap(tour => {
       if (tour.type !== 'unit') return [tour];
       const detail = units[tour.id.replace(/^unit-/, '')];
       return detail ? (detail.tourUrl ? [{ ...tour, target: detail.tourUrl }] : []) : [tour];
-    });
+    }).filter(tour => isPublishableTourTarget(tour.target));
   }, [managedTours, units]);
 
   useEffect(() => {
