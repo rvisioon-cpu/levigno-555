@@ -172,10 +172,21 @@ const RecorridosContent = () => {
   );
 };
 
-function normalizeTourUrl(url: string) {
-  // A trailing encoded quote can be introduced when a Kuula link is copied
-  // from Markdown; it is not part of the URL and can prevent the tour loading.
-  return url.replace(/%22$/i, '').replace(/"$/, '');
+function normalizeTourUrl(value: string) {
+  const cleaned = value.trim().replace(/(?:"|%22)$/i, '');
+  try {
+    const url = new URL(cleaned);
+    const isKuula = url.protocol === 'https:' && !url.port && !url.username && !url.password
+      && /(^|\.)kuula\.(co|io)$/.test(url.hostname);
+    if (!isKuula) return cleaned;
+
+    url.pathname = url.pathname.replace(/%22$/i, '');
+    if (!/^\/share\/(?:collection\/[\da-z]+|[\da-z]+(?:\/collection\/[\da-z]+)?)\/?$/i.test(url.pathname)) return cleaned;
+    url.searchParams.set('initload', '1');
+    return url.href;
+  } catch {
+    return cleaned;
+  }
 }
 
 export default function RecorridosPage() {
