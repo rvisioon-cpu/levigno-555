@@ -7,7 +7,6 @@ import Sidebar from '@/components/layout/Sidebar';
 import RequestInfoModal from '@/components/modals/RequestInfoModal';
 import { typologyGalleryAssetRoot, typologyPlanAssetRoot } from '@/data/typology-assets';
 import LivignoGallery from '@/components/gallery/LivignoGallery';
-import TourHeader from '@/components/UI/TourHeader';
 import { preloadImages, preloadVideo } from '@/utils/preload';
 import FullScreenToggle from '@/components/UI/FullScreenToggle';
 import { getAssetUrl, assetManifest } from '@/utils/assets';
@@ -18,6 +17,8 @@ const UnitPage = () => {
   const params = useParams();
   const unitId = (params?.id as string) || '';
   const router = useRouter();
+  const has360 = /^(?:[2-9]|1[0-6])0[123]$/.test(unitId);
+  const open360 = () => router.push('/recorridos/' + unitId + '?ficha=' + unitId);
   const searchParams = useSearchParams();
   const requestedDuplexFloor = searchParams.get('nivel');
   const [brochure, setBrochure] = useState<{ unitId: string; url: string } | null>(null);
@@ -46,7 +47,7 @@ const UnitPage = () => {
   // Default to hidden on mobile/tablet (LG/XL breakpoint)
   const [showDetails, setShowDetails] = useState(() => (typeof window !== 'undefined' ? window.innerWidth >= 1280 : true));
   
-  const [viewMode, setViewMode] = useState<'furnished' | 'unfurnished' | 'plans' | 'tour'>(() => unit?.hasFurnishedView ? 'furnished' : 'plans');
+  const [viewMode, setViewMode] = useState<'furnished' | 'unfurnished' | 'plans'>(() => unit?.hasFurnishedView ? 'furnished' : 'plans');
   
   // Duplex floor level support (Piso 1 / Piso 2)
   const isDuplex = unit?.assetId === 'T14' || unit?.subtitle === 'Dúplex' || unitId === '1601';
@@ -153,14 +154,10 @@ const UnitPage = () => {
   };
 
   // --- TRANSITION HANDLERS ---
-  const handleViewChange = (newMode: 'furnished' | 'unfurnished' | 'plans' | 'tour') => {
+  const handleViewChange = (newMode: 'furnished' | 'unfurnished' | 'plans') => {
       if (!unitId || !unit || newMode === viewMode) return;
       if (newMode === 'furnished' && !unit.hasFurnishedView) newMode = 'plans';
 
-      if (newMode === 'tour' || viewMode === 'tour') {
-          setViewMode(newMode);
-          return;
-      }
 
       // Determine transition name from 6 possible combinations
       const transitionName = getTransitionName(viewMode, newMode);
@@ -239,22 +236,6 @@ const UnitPage = () => {
 
   // Determine Main Content to display (Underneath video)
   const renderContent = () => {
-      if (viewMode === 'tour' && unit?.tourUrl) {
-           return (
-               <div className="w-full h-full bg-black">
-                   <iframe 
-                        width="100%" 
-                        height="100%" 
-                        style={{ width: '100%', height: '100%', border: 'none' }} 
-                        // frameBorder="0" 
-                        allow="xr-spatial-tracking; gyroscope; accelerometer" 
-                        allowFullScreen 
-                        scrolling="no" 
-                        src={unit.tourUrl}
-                   ></iframe>
-               </div>
-           );
-      }
       
       // Get the correct static image for the current mode
       const staticImageUrl = getStaticViewUrl(assetId, viewMode as any);
@@ -568,17 +549,9 @@ const UnitPage = () => {
       {/* RIGHT PANEL - FLOORPLAN / MAP / GALLERY */}
       <div className={`flex-1 relative bg-gray-900 overflow-hidden flex-col ${showDetails ? 'hidden xl:flex' : 'flex'}`}>
             
-            {/* Top Bar Controls - Hidden if Tour Mode */}
-            {viewMode === 'tour' && (
-                <TourHeader 
-                    title={`Unidad ${unit.id}`}
-                    subtitle={`${unit.subtitle || 'Unidad'} - Piso ${floor.name}`}
-                    onBack={() => handleViewChange('furnished')}
-                />
-            )}
 
             <div 
-                 className={`absolute top-6 right-6 z-20 flex flex-col items-end gap-3 pointer-events-auto transition-opacity duration-300 ${viewMode === 'tour' ? 'opacity-0' : 'opacity-100'}`}
+                 className={`absolute top-6 right-6 z-20 flex flex-col items-end gap-3 pointer-events-auto transition-opacity duration-300 `}
             >
                  {/* Desktop: Horizontal Row including Expand */}
                  <div className="hidden lg:flex flex-row items-center gap-3">
@@ -595,11 +568,11 @@ const UnitPage = () => {
                      </button>}
 
                      {/* Recorrido */}
-                      {unit.tourUrl && (
+                      {has360 && (
                           <button 
-                            onClick={() => handleViewChange(viewMode === 'tour' ? 'furnished' : 'tour')}
+                            onClick={() => open360()}
                             className={`px-5 py-3 rounded-full transition-all shadow-lg backdrop-blur-md border border-white/20 flex items-center gap-2
-                                ${viewMode === 'tour' ? 'bg-brand-primary text-white' : 'bg-brand-primary/80 text-white hover:bg-brand-primary'}`}
+                                bg-brand-primary/80 text-white hover:bg-brand-primary`}
                              title="Recorrido"
                          >
                              <Rotate3d size={20} />
@@ -644,17 +617,17 @@ const UnitPage = () => {
                     </button>
 
                      {/* Tour Button */}
-                      {unit.tourUrl && (
+                      {has360 && (
                           <button 
                             onClick={() => {
                                 setIsMobileMenuOpen(false);
-                                handleViewChange(viewMode === 'tour' ? 'furnished' : 'tour');
+                                open360();
                             }}
                             className="flex items-center gap-4 text-white hover:text-brand-primary transition-colors group text-right"
                          >
-                             <span className="text-xl font-light uppercase tracking-widest">{viewMode === 'tour' ? 'Cerrar Tour' : 'Tour 360'}</span>
+                             <span className="text-xl font-light uppercase tracking-widest">Tour 360</span>
                              <div className={`p-4 rounded-full transition-colors border border-white/10 group-hover:bg-brand-primary
-                                ${viewMode === 'tour' ? 'bg-brand-primary' : 'bg-neutral-800'}
+                                bg-neutral-800
                             `}>
                                 <Rotate3d size={24} />
                             </div>
@@ -718,7 +691,7 @@ const UnitPage = () => {
                 )}
 
                 {/* Navigation Arrows (Only if NOT in gallery or tour) */}
-                {viewMode !== 'tour' && !isPlayingTransition && !isLoadingNav && (
+                {!isPlayingTransition && !isLoadingNav && (
                     <>
                         {navState.showLeft && navState.leftTarget && (
                            <button 

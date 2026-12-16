@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <base target="_top" />
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0b292f" />
+    <meta name="description" content="Recorre Livigno 555 en San Miguel. Explora los departamentos, las áreas comunes y las vistas panorámicas del edificio." />
+    <link rel="preload" href="/lv360/r3/showrooms/livigno/portada.webp" as="image" />
+    <link rel="preload" href="/lv360/r3/showrooms/livigno/e8f2fbee2754df70-s.p.9b7a96b4.woff2" as="font" type="font/woff2" crossorigin />
+    <title>Livigno 555 · Recorridos</title>
+    <link rel="icon" href="/lv360/r3/showrooms/livigno/icono.png" />
+    <link rel="stylesheet" href="/lv360/r3/style.css"><link rel="stylesheet" href="/lv360/r3/showrooms/livigno/identidad.css">
+  <link rel="stylesheet" href="/lv360/r3/showrooms/livigno/niveles.css" /></head>
+  <body class="starting">
+    <noscript><p style="position:fixed;inset:0;z-index:50;padding:10%;background:#0b292f;color:white">Activa JavaScript para iniciar el recorrido de Livigno 555.</p></noscript>
+    <main
+      id="stage"
+      tabindex="0"
+      aria-label="Panorama 360. Arrastra para girar o usa las flechas del teclado."
+    >
+      <canvas id="view"></canvas>
+      <div id="spots"></div>
+    </main>
+    <header>
+      <div class="names"><button id="brand" aria-label="Cambiar de recorrido">
+        <span id="symbol"></span><span id="project"></span><span class="menu-label">Recorridos</span><svg viewBox="0 0 20 20" width="18" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg>
+      </button>
+      <img class="partner" alt="Santa Cruz y Kayen" src="/lv360/r3/showrooms/livigno/santa-cruz-kayen-white.png"></div><div id="tools">
+        <button id="center" aria-label="Centrar vista" title="Centrar vista"></button>
+        <button
+          id="hide"
+          title="Vista limpia"
+          aria-label="Ocultar controles"
+        ></button>
+        <button id="audio" aria-label="Activar sonido"></button>
+        <button id="screen" aria-label="Pantalla completa"></button>
+        <button id="vr" hidden aria-label="Entrar en VR">VR</button>
+      </div>
+    </header>
+    <button id="reveal" hidden aria-label="Mostrar controles"></button>
+    <button id="collapse" hidden aria-label="Reducir plano"></button>
+    <button id="mini" aria-label="Ampliar plano" hidden></button>
+    <footer>
+      <div id="place" aria-live="polite" aria-atomic="true">
+        <div id="section"></div>
+        <h1 id="title"></h1>
+      </div>
+      <div id="hallways" hidden></div><nav aria-label="Navegación del recorrido">
+        <button id="return" hidden>Salir</button>
+        <button id="units" hidden><svg viewBox="0 0 24 24"><path d="M5 21V3h14v18M3 21h18M9 7h1m4 0h1M9 11h1m4 0h1m-5 10v-5h4v5"/></svg>Departamentos</button><button id="floors" hidden>Pisos</button
+        ><button id="map" hidden>Plano</button
+        ><button id="compare" hidden>Ver entregable</button
+        ><button id="paths">Explorar</button>
+      </nav>
+    </footer>
+    <div id="boot" aria-hidden="true"><span class="livigno"></span><small>Recorrido 360°</small><progress></progress></div>
+    <a id="home-link" href="/recorridos" hidden>Volver a Recorridos</a>
+    <button id="retry" hidden>Reintentar</button>
+    <div id="status" role="status" role="status" hidden></div>
+    <dialog id="sheet" aria-labelledby="sheet-title">
+      <div class="heading">
+        <h2 id="sheet-title"></h2>
+        <button id="close" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+    <script type="module" src="/lv360/r3/app.js"></script>
+  </body>
+</html>

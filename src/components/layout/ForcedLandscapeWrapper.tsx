@@ -6,7 +6,7 @@ import { useStore } from "@/store/useStore";
 export default function ForcedLandscapeWrapper({ children }: { children: React.ReactNode }) {
   const isForcedLandscape = useStore((state) => state.isForcedLandscape);
   const pathname = usePathname();
-  const isExcluded = pathname?.startsWith('/dashboard') || pathname?.startsWith('/login') || pathname?.startsWith('/ubicacion');
+  const isExcluded = pathname?.startsWith('/dashboard') || pathname?.startsWith('/login') || pathname?.startsWith('/ubicacion') || pathname?.startsWith('/recorridos');
   const shouldForceLandscape = isForcedLandscape && !isExcluded;
 
   return (

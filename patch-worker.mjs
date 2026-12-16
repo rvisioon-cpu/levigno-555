@@ -19,6 +19,12 @@ const patch = `
 const __cfUrl = new URL(request.url);
 const __cfPathname = __cfUrl.pathname;
 
+if (__cfPathname.startsWith('/lv360/r3/')) {
+  const image = await tourAsset(request, env, ctx);
+  if (image) return image;
+  return env.ASSETS.fetch(request);
+}
+
 const mediaResponse = await serveR2Media(request, env, ctx);
 if (mediaResponse) return mediaResponse;
 
@@ -159,5 +165,8 @@ const patched = original.replace(
 );
 
 copyFileSync('scripts/worker/r2-media.mjs', join('.open-next', 'assets', 'r2-media.mjs'));
-writeFileSync(workerPath, `import { serveR2Media } from './r2-media.mjs';\n${patched}`);
+for (const file of ['livigno-assets.mjs', 'livigno-faces.mjs']) {
+  copyFileSync('scripts/worker/' + file, join('.open-next', 'assets', file));
+}
+writeFileSync(workerPath, `import { tourAsset } from './livigno-assets.mjs';\nimport { serveR2Media } from './r2-media.mjs';\n${patched}`);
 console.log('✅ Worker patched: static assets will be served via env.ASSETS and env.ASSETS_BUCKET fallback');

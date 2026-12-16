@@ -41,7 +41,7 @@ const UseLandscape = () => {
 
     useEffect(() => {
         // The location intro handles its own rotation independently of the map.
-        if (pathname?.startsWith('/dashboard') || pathname?.startsWith('/login') || pathname?.startsWith('/ubicacion')) {
+        if (pathname?.startsWith('/dashboard') || pathname?.startsWith('/login') || pathname?.startsWith('/ubicacion') || pathname?.startsWith('/recorridos')) {
             setShowOverlay(false);
             setForcedLandscape(false);
             return;
