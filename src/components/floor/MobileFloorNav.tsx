@@ -41,14 +41,14 @@ const MobileFloorNav = ({ currentFloorId }: MobileFloorNavProps) => {
     const currentFloor = sortedFloorsAsc[currentIndex];
 
     return (
-        <div className="fixed top-1/2 right-6 -translate-y-1/2 z-40 flex flex-col items-center gap-4 xl:hidden pointer-events-none">
+        <div className="mobile-floors fixed top-1/2 right-6 -translate-y-1/2 z-40 flex flex-col items-center gap-4 xl:hidden pointer-events-none">
              {/* Add pointer-events-none to container vs auto on buttons if needed, but flex gap implies invisible container spaces. Safe to leave as is or adjust z-index */}
             
             {/* Up Arrow */}
             <div className="h-10 w-10 flex items-center justify-center pointer-events-auto">
                 {nextFloorUp && (
                     <button 
-                        onClick={() => handleNavigate(nextFloorUp.id)}
+                        aria-label="Subir un piso" onClick={() => handleNavigate(nextFloorUp.id)}
                         className="p-2 bg-brand-primary/90 text-white rounded-full shadow-lg backdrop-blur-sm border border-white/20 active:scale-95 transition-all"
                     >
                         <ChevronUp size={24} />
@@ -65,7 +65,7 @@ const MobileFloorNav = ({ currentFloorId }: MobileFloorNavProps) => {
              <div className="h-10 w-10 flex items-center justify-center pointer-events-auto">
                 {nextFloorDown && (
                     <button 
-                        onClick={() => handleNavigate(nextFloorDown.id)}
+                        aria-label="Bajar un piso" onClick={() => handleNavigate(nextFloorDown.id)}
                         className="p-2 bg-brand-primary/90 text-white rounded-full shadow-lg backdrop-blur-sm border border-white/20 active:scale-95 transition-all"
                     >
                         <ChevronDown size={24} />

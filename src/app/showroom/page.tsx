@@ -249,7 +249,7 @@ const ShowroomContent = () => {
       {viewState === 'IDLE' && (
       <button 
         onClick={() => router.push('/recorridos?tourId=building-main')}
-        className="fixed top-6 left-1/2 -translate-x-1/2 z-30 px-6 py-2 bg-brand-primary/80 hover:bg-brand-primary backdrop-blur-xl border border-white/20 rounded-full text-white font-medium text-sm transition-all hover:scale-105 cursor-pointer shadow-lg uppercase tracking-wide flex items-center gap-2"
+        className="general-tour fixed top-6 left-1/2 -translate-x-1/2 z-30 px-6 py-2 bg-brand-primary/80 hover:bg-brand-primary backdrop-blur-xl border border-white/20 rounded-full text-white font-medium text-sm transition-all hover:scale-105 cursor-pointer shadow-lg uppercase tracking-wide flex items-center gap-2"
       >
         <Rotate3d size={18} />
         Recorrido General 

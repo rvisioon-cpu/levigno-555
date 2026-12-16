@@ -329,7 +329,7 @@ const FloorPage = () => {
             onClick={() => setSelectedUnit(null)}
         >
             <div 
-                className="w-full max-w-sm rounded-xl overflow-hidden shadow-2xl animate-scale-in"
+                className="w-full max-w-sm max-h-[92dvh] overflow-y-auto rounded-xl shadow-2xl animate-scale-in"
                 onClick={(e) => e.stopPropagation()}
             >
                 <UnitCard

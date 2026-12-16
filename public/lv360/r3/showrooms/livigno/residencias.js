@@ -21,8 +21,8 @@ export function residences(cover, viewer, close) {
       <span class="res-total" aria-live="polite"></span>
     </div>
     <div class="res-tools">
-      <label>${icon('search')}<input type="search" placeholder="Buscar por número" aria-label="Número de departamento" inputmode="numeric"></label>
-      <label>${icon('floor')}<select aria-label="Piso de las fichas"><option value="">Todos los pisos</option></select></label>
+      <label>${icon('search')}<input type="search" placeholder="Número" aria-label="Número de departamento" inputmode="numeric"></label>
+      <label>${icon('floor')}<select aria-label="Piso de las fichas"><option value="">Pisos</option></select></label>
       <button type="button" class="res-up" aria-label="Volver arriba">${icon('up')}</button>
     </div>
     <div class="res-list"></div>
@@ -31,6 +31,14 @@ export function residences(cover, viewer, close) {
   const list=section.querySelector('.res-list')
   const select=section.querySelector('select'), input=section.querySelector('input')
   const empty=section.querySelector('.res-empty')
+  const small=matchMedia('(max-width: 500px)')
+  const adapt=()=>{
+    input.placeholder=small.matches?'Número':'Buscar por número'
+    select.options[0].text=small.matches?'Pisos':'Todos los pisos'
+  }
+  adapt()
+  small.addEventListener('change',adapt)
+  if(viewer)cover.closest('dialog').addEventListener('close',()=>small.removeEventListener('change',adapt),{once:true})
   for(const floor of new Set(units.map(u=>u.floorId))) select.add(new Option('Piso '+floor,floor))
   for(const u of units) {
     const {id, floorId, bedrooms, bathrooms, dimensions}=u
@@ -74,6 +82,13 @@ export function residences(cover, viewer, close) {
   }
   input.oninput=select.onchange=filter
   empty.querySelector('button').onclick=()=>{select.value=input.value='';filter();input.focus()}
+  if (viewer) {
+    const exit=section.querySelector('.res-tools .res-up')
+    exit.className='res-exit'
+    exit.setAttribute('aria-label','Volver al recorrido')
+    exit.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg>'
+    exit.onclick=close
+  }
   section.querySelectorAll('.res-up').forEach(button=>button.onclick=()=>{
     cover.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})
     cover.querySelector('.menu-site').focus({preventScroll:true})

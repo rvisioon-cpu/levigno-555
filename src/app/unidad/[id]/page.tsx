@@ -51,6 +51,11 @@ const UnitPage = () => {
   useEffect(() => {
     setShowDetails(fromCatalog || window.matchMedia('(min-width: 1280px)').matches);
   }, [fromCatalog, unitId]);
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(''), 3000);
+    return () => clearTimeout(timer);
+  }, [notice]);
   const share = async () => {
     const url = window.location.origin + '/unidad/' + unitId + '?origen=recorridos';
     try {
@@ -411,6 +416,7 @@ const UnitPage = () => {
                  >
                     <Menu size={26} />
                  </button>
+                 <img className="unit-logo hidden" src="/identity/livigno-logo.png" alt="Livigno 555" />
                  <button 
                     onClick={goBack}
                     className="p-2 -ml-2 rounded-full hover:bg-gray-100 transition-colors text-neutral-900"
@@ -606,7 +612,7 @@ const UnitPage = () => {
                  <div className="lg:hidden flex flex-col items-end gap-3">
                      <FullScreenToggle />
                      <button 
-                        onClick={() => setIsMobileMenuOpen(true)}
+                        aria-label="Opciones del departamento" onClick={() => setIsMobileMenuOpen(true)}
                         className="p-3 rounded-full bg-brand-primary/80 text-white hover:bg-brand-primary backdrop-blur-md border border-white/20 shadow-lg transition-colors"
                      >
                          <MoreVertical size={20} />
@@ -714,7 +720,7 @@ const UnitPage = () => {
                         {navState.showLeft && navState.leftTarget && (
                            <button 
                                 onClick={() => startTransition(navState.leftTarget!)}
-                                className="absolute left-6 top-1/2 -translate-y-1/2 z-30 flex items-center gap-3 p-3 bg-black/40 hover:bg-black/60 backdrop-blur text-white rounded-full transition-all group pr-5 cursor-pointer"
+                                aria-label={getNavLabel(navState.leftTarget)} className="unit-step absolute left-6 top-1/2 -translate-y-1/2 z-30 flex items-center gap-3 p-3 bg-black/40 hover:bg-black/60 backdrop-blur text-white rounded-full transition-all group pr-5 cursor-pointer"
                            >
                                <ChevronLeft size={28} className="group-hover:-translate-x-1 transition-transform" />
                                 <span className="text-sm font-medium tracking-wide uppercase hidden sm:block">
@@ -726,7 +732,7 @@ const UnitPage = () => {
                         {navState.showRight && navState.rightTarget && (
                            <button 
                                 onClick={() => startTransition(navState.rightTarget!)}
-                                className="absolute right-6 top-1/2 -translate-y-1/2 z-30 flex items-center gap-3 p-3 bg-black/40 hover:bg-black/60 backdrop-blur text-white rounded-full transition-all group pl-5 cursor-pointer"
+                                aria-label={getNavLabel(navState.rightTarget)} className="unit-step absolute right-6 top-1/2 -translate-y-1/2 z-30 flex items-center gap-3 p-3 bg-black/40 hover:bg-black/60 backdrop-blur text-white rounded-full transition-all group pl-5 cursor-pointer"
                            >
                                <span className="text-sm font-medium tracking-wide uppercase hidden sm:block">
                                     {getNavLabel(navState.rightTarget)}
@@ -736,7 +742,7 @@ const UnitPage = () => {
                         )}
 
                         {/* Direct View Mode Switcher + Duplex Floor Selector (Bottom Floating Bar) */}
-                        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-2 pointer-events-auto">
+                        <div className="unit-view-tabs absolute bottom-6 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-2 pointer-events-auto">
                             {/* Duplex Floor Selector */}
                             {isDuplex && (
                                 <div className="flex items-center gap-1 p-1 bg-black/70 backdrop-blur-md rounded-full border border-white/20 shadow-xl">

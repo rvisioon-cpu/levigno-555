@@ -207,7 +207,7 @@ export default function SceneController({ isHighlighted }: SceneControllerProps)
                     alt="Highlight"
                  />
               )}
-              <div className="absolute top-10 left-10 p-4 bg-black/50 text-white z-20">
+              <div className="sr-only">
                 <h1 className="text-2xl font-light tracking-widest">{buildingFaces[currentFace].name}</h1>
               </div>
            </div>

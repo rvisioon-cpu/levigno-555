@@ -221,7 +221,7 @@ const Contact = () => {
       </div>
 
       {/* CENTERED/RIGHT PANEL - Restored White Theme with New Form */}
-      <div className="relative z-10 w-full md:w-[600px] lg:w-[650px] bg-white h-full ml-auto shadow-2xl flex flex-col animate-slide-in-right overflow-y-auto">
+      <div className="contact-body relative z-10 w-full md:w-[600px] lg:w-[650px] bg-white h-full ml-auto shadow-2xl flex flex-col animate-slide-in-right overflow-y-auto">
         
 
         {/* Header */}
