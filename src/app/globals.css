@@ -368,3 +368,11 @@ html, body {
   .unit-view-tabs button{font-size:10px;padding:7px}
 }
 @media(max-width:359px){.unit-info .unit-photo+div span{font-size:11px}.general-tour svg{display:none}}
+@media(max-width:540px) {
+  .contact-body form .grid:has(select[name="documentType"]){grid-template-columns: minmax(70px, .75fr) minmax(0, 2fr)}
+  .contact-body form :is(input:not([type=checkbox]),select,textarea){font-size:16px;min-height:44px}
+}
+@media(max-width:423px) {
+  .contact-body form .grid:has(select[name="documentType"]),.contact-body form .grid:has(input[type="email"]){grid-template-columns:minmax(0,1fr)}
+  .contact-body > div{padding-inline:22px}
+}
