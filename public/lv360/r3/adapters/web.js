@@ -527,10 +527,14 @@ export function web(e, list, $) {
     if (hit) hit.object.userData.action(hit)
   }
   window.addEventListener('resize', e.resize)
-  window.addEventListener('hashchange', () => {
-    if (!e.busy && e.scene && m.scenes.get(location.hash.slice(1))?.tour === e.scene.tour)
-      e.go(location.hash.slice(1), 'map')
-  })
+  const abort = new AbortController()
+  window.addEventListener('pagehide', ev => { if (!ev.persisted) abort.abort() })
+  window.parent.addEventListener('hashchange', () => {
+    if (e.busy || !e.scene) return
+    const hash = window.parent.location.hash.slice(1)
+    if (hash && m.scenes.get(hash)?.tour === e.scene.tour && hash !== e.scene.id)
+      e.go(hash, 'map')
+  }, { signal: abort.signal })
 }
 
 
