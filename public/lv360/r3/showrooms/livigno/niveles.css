@@ -170,3 +170,12 @@ body.unavailable{min-height:100dvh;background:linear-gradient(#051e27aa,#051e27e
  .chapters a strong,#sheet.catalog .chapters a strong{font-size:11px}
 }
 @media(max-width:355px){.identity .opening svg{display:none}.chapters a small{font-size:9px}}
+@media(orientation:portrait) and (max-height:670px){
+ .directory,#sheet.catalog #content{padding-top:10px;padding-bottom:10px;gap:12px}
+ .identity{gap:9px}
+ .directory .chapters a,#sheet.catalog #content .chapters a{height:clamp(92px,16.5dvh,110px);padding:10px}
+ .directory .chapters a:last-child,#sheet.catalog #content .chapters a:last-child{height:72px}
+ .chapters a svg,#sheet.catalog .chapters a svg{top:7px;right:7px;width:24px;height:24px;padding:4px}
+ #sheet.catalog .heading{top:10px}
+ .line{margin-bottom:10px}
+}

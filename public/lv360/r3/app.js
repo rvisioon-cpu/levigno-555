@@ -11,7 +11,7 @@ const get = async (url) => {
   return res.json()
 }
 try {
-  const url = new URL(parent.location.href)
+  const url = new URL(window.parent.location.href)
   if(url.pathname.startsWith('/lv360/'))url.pathname='/recorridos'
   url.pathname=url.pathname.replace(/\/index\.html$/, '/')
   const isHome=['/','/recorridos','/recorridos/'].includes(url.pathname)&&!url.searchParams.has('tourId')&&!url.searchParams.has('tour')&&!url.hash

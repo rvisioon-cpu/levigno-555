@@ -313,7 +313,7 @@ export function web(e, list, $) {
       plan($('mini'), map, true)
     }
     pin = $('mini').querySelector('.here')
-    const url = new URL(parent.location.href)
+    const url = new URL(window.parent.location.href)
     url.pathname=url.pathname.replace(/\/index\.html$/,'/')
     url.searchParams.delete('panel')
     if (/^\/recorridos\/[\w-]+\/?$/.test(url.pathname)) {
@@ -325,7 +325,7 @@ export function web(e, list, $) {
     else url.searchParams.delete('version')
     url.hash = s.slug || s.id
 
-    parent.history.replaceState(parent.history.state, '', url)
+    window.parent.history.replaceState(window.parent.history.state, '', url)
     spots.replaceChildren()
     markers = e.actions().map((a) => {
       const label =
