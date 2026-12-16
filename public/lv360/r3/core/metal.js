@@ -150,140 +150,22 @@ export function floorCells(floors) {
     row: i < bottom ? rows - 1 : rows - 2 - Math.floor((i - bottom) / 3),
   }))
 }
-export function panelArt(p, t, scene) {
-  const cells = floorCells(p.floors),
-    W = 372,
-    H = 226 + Math.ceil(cells.length / 3) * 98
-  const current = p.floors.find((f) => [f.hall, f.landing,...(f.corridors||[])].includes(scene.id))
-  const c = surface(W, H, 3)
-  const trim = horizontal(
-    c,
-    W,
-    '#342e27',
-    '#ffe9c1',
-    '#8b7765',
-    '#fff6d9',
-    '#544536',
-    '#fff8e5',
-    '#6f6452',
-  )
-  box(c, 1, 1, W - 2, H - 2, 20, '#251d16', '#100e0a')
-  box(c, 3, 3, W - 6, H - 6, 18, trim)
-  box(c, 5, 5, W - 10, H - 10, 16, '#3b2b1b')
-  box(
-    c,
-    7,
-    7,
-    W - 14,
-    H - 14,
-    15,
-    horizontal(
-      c,
-      W,
-      '#907c69',
-      '#d1bca3',
-      '#ecddc7',
-      '#f7ead9',
-      '#d6c2a8',
-      '#ccb69b',
-      '#d9c8ad',
-      '#a18b74',
-    ),
-    '#ffffffbf',
-    1.1,
-  )
-  c.save()
-  c.clip()
-  c.fillStyle = t.metal + '30'
-  c.fillRect(0, 0, W, H)
-  c.fillStyle = vertical(c, H, '#fffcf025', '#ffffff10', '#36271926')
-  c.fillRect(0, 0, W, H)
-  grain(c, W, H, 0.068)
-  c.restore()
-  const ink = '#32291f'
-  type(c, t.brand, 186, 40.8, '500 24px ' + t.font, '#fff3dc', 238, 0.3)
-  type(c, t.brand, 186, 40, '500 24px ' + t.font, ink, 238, 0.3)
-  box(c, 26, 69, 320, 74, 9, '#2b251e', '#fffae2', 1.4)
-  box(
-    c,
-    28,
-    71,
-    316,
-    70,
-    8,
-    gradient(
-      c.createLinearGradient(34, 65, 245, 168),
-      '#363331',
-      '#161716',
-      '#0e0e0e',
-      '#262523',
-      '#171715',
-    ),
-    '#090909',
-    2,
-  )
-  c.save()
-  c.shadowColor = t.accent + '88'
-  c.shadowBlur = 15
-  if (current)
-    type(c, current.code, 73, 105, '400 37px system-ui', t.accent, 59)
-  else {
-    c.lineWidth = 2.4
-    c.strokeStyle = t.accent
-    c.beginPath()
-    for (let i = 0; i < 3; i++) {
-      c.moveTo(59 + i * 4, 118)
-      c.lineTo(59 + i * 4, 103)
-      c.arc(72, 103, 13 - i * 4, Math.PI, Math.PI * 2)
-      c.lineTo(85 - i * 4, 118)
-    }
-    c.stroke()
+// La misma textura y las mismas coordenadas para el selector y la cabina 3D.
+export function elevatorPanel(floors, theme) {
+  const width = 432, height = Math.ceil(floors.length / 3) * 130 + 68
+  const c = surface(width, height)
+  const cells = floorCells(floors).map(({ f, col, row }) => ({
+    f, x: 86 + 130 * col, y: 123 + 130 * row,
+  }))
+  function paint(selected, queued = null, focus = null) {
+    box(c, 0, 0, width, height, 16, '#0f0d0b')
+    box(c, 5, 5, 422, height - 10, 12,
+      horizontal(c, width, '#846343', '#f6ddb7', '#957455', '#ffe2ae'))
+    box(c, 10, 10, 412, height - 20, 8,
+      horizontal(c, width, '#201e1c', '#38332d', '#161513'))
+    type(c, theme.brand, 216, 46, '500 33px ' + theme.font, theme.paper, 355, 1)
+    for (const { f, x, y } of cells)
+      keycap(c, x, y, 52, f.code, theme, f.hall === selected || f.hall === queued, f.hall === focus)
   }
-  c.restore()
-  box(c, 112, 87, 1, 37, 0, '#fff3')
-  type(
-    c,
-    current ? 'PISO ACTUAL' : 'ACCESO DIRECTO',
-    130,
-    94,
-    '600 9px system-ui',
-    t.accent,
-    147,
-    1.6,
-    'left',
-  )
-  type(
-    c,
-    current?.name || scene.name,
-    130,
-    115,
-    '500 17px system-ui',
-    t.paper,
-    151,
-    0,
-    'left',
-  )
-  for (let x = 0; x < 5; x++)
-    for (let y = 0; y < 6; y++) {
-      disk(c, 299 + x * 6, 90 + y * 6 + 0.9, 1.3, '#ffffff40')
-      disk(c, 299 + x * 6, 90 + y * 6, 1.4, '#070706')
-    }
-  type(c, 'SELECCIONA UN PISO', 186, 165, '650 10px system-ui', ink, 183, 1.7)
-  for (const x of [32, 283]) box(c, x, 165, 57, 0.85, 0, '#352d2480')
-  for (const cell of cells) {
-    const { f, col, row } = cell
-    const x = 82 + col * 104,
-      y = 219 + row * 98
-    const labels = p.doors
-      .filter((d) => [f.hall,...(f.corridors||[])].includes(d.hall))
-      .map((d) => d.plate)
-    const caption = labels.length ? labels.join(' · ') : f.name
-    Object.assign(cell, { x, y, caption })
-    keycap(c, x, y, 34, f.code, t, f === current)
-    type(c, caption, x, y + 46, '600 12px system-ui', ink, 96, 0.1)
-  }
-  for (const x of [28, W - 29]) bolt(c, x, H - 26, 4)
-  for (const x of [61, 223]) box(c, x, H - 27, 88, 1, 0, '#22160966')
-  type(c, t.symbol, 186, H - 26, '600 13px ' + t.font, ink, 51, 2)
-  return { canvas: c.canvas, W, H, cells }
+  return { canvas: c.canvas, width, height, cells, paint }
 }

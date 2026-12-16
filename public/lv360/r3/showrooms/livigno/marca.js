@@ -99,7 +99,10 @@ export function portal(el,inside){
   const btn=document.createElement('button')
   btn.type='button'
   btn.className='menu-site'
-  btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h13M3 18h18"/></svg>Menú'
+  btn.setAttribute('aria-label','Abrir menú')
+  btn.setAttribute('aria-haspopup','dialog')
+  btn.title='Menú'
+  btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>'
   btn.onclick=()=>{
     if(parent===window) location.assign('/showroom')
     else parent.postMessage('livigno:menu',location.origin)

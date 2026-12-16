@@ -7,9 +7,8 @@ import {
   vertical,
   box,
   grain,
-  keycap,
+  elevatorPanel,
   type,
-  floorCells,
 } from './metal.js'
 
 const wordmark = typeof Image==='undefined' ? null : new Image()
@@ -186,11 +185,9 @@ export function cabin(ctx, from, to, bearing) {
   const indicator = surface(840, 180),
     screen = wall(0, 0.829, -1.36, 0.95, 0.204, indicator.canvas, 27)
   screen.name = 'Indicador de piso'
-  const rows = Math.ceil(floors.length / 3),
-    cells = floorCells(floors),
-    H = rows * 130 + 68
-  const board = surface(432, H),
-    keys = wall(1.093, 0, -1.35, 0.455, (0.455 * H) / 432, board.canvas, 28)
+  const board = elevatorPanel(floors, theme)
+  const { width, height, cells } = board
+  const keys = wall(1.093, 0, -1.35, 0.455, (0.455 * height) / width, board.canvas, 28)
   keys.name = 'Botonera en cabina'
   const logo=surface(840,380)
   if(wordmark?.naturalWidth){
@@ -223,47 +220,13 @@ export function cabin(ctx, from, to, bearing) {
     close = reduced ? 65 : 700,
     duration = reduced ? 30 : 840 + Math.min(1900, Math.abs(a - b) * 180)
   function paint() {
-    const c = board
-    box(c, 0, 0, 432, H, 16, '#0f0d0b')
-    box(
-      c,
-      5,
-      5,
-      422,
-      H - 10,
-      12,
-      horizontal(c, 432, '#846343', '#f6ddb7', '#957455', '#ffe2ae'),
-    )
-    box(
-      c,
-      10,
-      10,
-      412,
-      H - 20,
-      8,
-      horizontal(c, 432, '#201e1c', '#38332d', '#161513'),
-    )
-    type(c, theme.brand, 216, 46, '500 33px ' + theme.font, theme.paper, 355, 1)
-    for (const { f, col, row } of cells)
-      keycap(
-        c,
-        86 + 130 * col,
-        123 + 130 * row,
-        52,
-        f.code,
-        theme,
-        f.hall === to || f.hall === queued,
-      )
+    board.paint(to, queued)
     keys.material.map.needsUpdate = true
   }
   keys.userData.action = (hit) => {
     if (keys.material.opacity < 0.95) return
-    const x = hit.uv.x * 432,
-      y = (1 - hit.uv.y) * H
-    const item = cells.find(
-      ({ row, col }) =>
-        Math.hypot(x - 86 - 130 * col, y - 123 - 130 * row) < 62,
-    )
+    const u = hit.uv.x * width, v = (1 - hit.uv.y) * height
+    const item = cells.find(({ x, y }) => Math.hypot(u - x, v - y) < 62)
     if (item) {
       const id = item.f.hall
       queued = id === queued || id === to ? null : id
@@ -271,10 +234,7 @@ export function cabin(ctx, from, to, bearing) {
     }
   }
   keys.userData.centers = Object.fromEntries(
-    cells.map(({ row, col, f }) => [
-      f.hall,
-      [(86 + 130 * col) / 432, 1 - (123 + 130 * row) / H],
-    ]),
+    cells.map(({ x, y, f }) => [f.hall, [x / width, 1 - y / height]]),
   )
   function indicate(i, label) {
     const c = indicator

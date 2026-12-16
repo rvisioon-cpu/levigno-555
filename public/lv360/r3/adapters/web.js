@@ -1,6 +1,6 @@
 import { preferences } from '../core/preferences.js'
 import {catalog,mark,apartments} from '../showrooms/livigno/marca.js'
-import { panelArt } from '../core/metal.js'
+import { elevatorPanel } from '../core/metal.js'
 import * as T from '../vendor/three.js'
 import { norm } from '../core/model.js'
 import { vector } from '../core/engine.js'
@@ -26,8 +26,6 @@ export function web(e, list, $) {
       : document.documentElement.requestFullscreen()
   const glyph = {
     lift: 'M3 21h18M5 21V7h14v14M12 7v14M8 4l2-2 2 2m2-2 2 2 2-2',
-    map: 'M3 4h18v16H3zM10 4v9H3m7 7v-3m4-7h7m-5 0v5',
-    explore: 'M3 5h6v6H3zM15 5h6v6h-6zM3 15h6v5H3zM15 15h6v5h-6z',
     arrow: 'M4 15l8-8 8 8',
     exit: 'M10 4H4v16h6M8 12h13l-4-4m4 4-4 4',
     vr: 'M5 5h14l3 4v8l-2 2h-5l-3-4-3 4H4l-2-2V9zM7 12h1m8 0h1',
@@ -58,10 +56,8 @@ export function web(e, list, $) {
   $('hide').onclick = () => clean(true)
   $('reveal').onclick = () => clean(false)
   $('floors').innerHTML = icon(glyph.lift) + 'Pisos'
-  $('map').innerHTML = icon(glyph.map) + 'Plano'
-  $('paths').innerHTML = icon(glyph.explore) + 'Explorar'
   $('vr').innerHTML = icon(glyph.vr) + 'VR'
-  $('return').innerHTML = icon(glyph.exit) + 'Salir'
+  $('return').innerHTML = icon(glyph.exit)
   $('collapse').innerHTML = icon('M5 12h14')
   document.body.classList.toggle(
     'folded',
@@ -88,7 +84,7 @@ export function web(e, list, $) {
     return b
   }
   function popup(title) {
-    sheet.classList.remove('lift-panel', 'map-panel', 'paths-panel', 'catalog','residences')
+    sheet.classList.remove('lift-panel', 'map-panel', 'catalog','residences')
     content.inert=false
     sheet.querySelector('h2').textContent = title
     content.replaceChildren()
@@ -107,7 +103,6 @@ export function web(e, list, $) {
     )
       sheet.close()
   }
-  $('paths').disabled = true
   const descriptions={hide:'Vista limpia',center:'Centrar vista',screen:'Pantalla completa',vr:'Realidad virtual',collapse:'Plegar plano'}
   for(const [id,label] of Object.entries(descriptions))$(id).title=label
   $('brand').title='Ver todos los recorridos'
@@ -125,36 +120,53 @@ export function web(e, list, $) {
   function floors(shortcut=true) {
     popup('Ascensor')
     sheet.classList.add('lift-panel')
-    const current=m.landings.get(e.scene.id)
-    const fascia=el('div',content)
-    fascia.className='lift-display'
-    fascia.innerHTML=mark
-    const status=el('div',fascia)
-    el('strong',status,current?.code||'↑')
-    el('span',status,current?'Piso actual':'Acceso a pisos')
-    el('p',content,'Selecciona un destino')
-    const grid=el('div',content)
-    grid.className='keypad'
-    for(const f of [...p.floors].reverse()){
-      const b=el('button',grid)
-      const caption=f.units?.join(' · ')||f.destination||f.name
-      b.dataset.floor=f.hall
-      b.setAttribute('aria-label',f.name+' · '+caption)
-      b.title=f.name+' · '+caption
-      el('strong',b,f.code)
-      el('small',b,caption)
-      if(current===f){b.setAttribute('aria-current','true');b.disabled=true}
-      b.onclick=async()=>{
-        if(e.busy||b.disabled)return
-        content.inert=true
-        b.classList.add('chosen')
-        if(!e.reduced)await new Promise(done=>setTimeout(done,115))
-        if(!sheet.open||!b.isConnected)return
+    const current = m.landings.get(e.scene.id) || m.floors.get(e.scene.id)
+    const display = el('div',content)
+    display.className = 'lift-display'
+    const number = el('strong',display)
+    const info = el('div',display)
+    const label = el('span',info)
+    const detail = el('b',info)
+    const grid = el('div',content)
+    grid.className = 'keypad'
+    grid.setAttribute('role','group')
+    grid.setAttribute('aria-label','Selecciona un piso')
+    const board = elevatorPanel(p.floors, e.theme)
+    sheet.style.setProperty('--board-ratio', String(board.width / board.height))
+    board.canvas.setAttribute('aria-hidden','true')
+    grid.append(board.canvas)
+    const caption = f => f.units?.join(' · ') || f.destination || f.name
+    function show(f, selected = false) {
+      number.textContent = f?.code || current?.code || '↕'
+      label.textContent = f ? f.name : current ? 'Piso actual' : 'Ascensor'
+      detail.textContent = f ? caption(f) : 'Elige un piso'
+      board.paint(selected ? f.hall : current?.hall, null, f?.hall)
+    }
+    show()
+    for (const { f, x, y } of [...board.cells].sort((a,b) => a.y-b.y || a.x-b.x)) {
+      const b = el('button',grid)
+      b.style.left = x / board.width * 100 + '%'
+      b.style.top = y / board.height * 100 + '%'
+      b.dataset.floor = f.hall
+      b.setAttribute('aria-label', f.name+' · '+caption(f))
+      if (current === f) {
+        b.setAttribute('aria-current','true')
+        b.disabled = true
+      }
+      b.onfocus = b.onpointerenter = () => { if (!content.inert) show(f) }
+      b.onblur = b.onpointerleave = () => { if (!content.inert) show() }
+      b.onclick = async () => {
+        if (e.busy || b.disabled || content.inert) return
+        content.inert = true
+        show(f, true)
+        if (!e.reduced) await new Promise(done => setTimeout(done,150))
+        if (!sheet.open || !b.isConnected) return
         sheet.close()
         await e.selectFloor(f.hall,shortcut)
       }
     }
   }
+
   e.openFloors = floors
   sheet.addEventListener('close', () => {
     content.inert = false
@@ -166,22 +178,6 @@ export function web(e, list, $) {
     if (!e.xr) floors(false)
   })
   $('floors').onclick = () => floors(true)
-  $('paths').onclick = () => {
-    popup('Explorar desde aquí')
-    sheet.classList.add('paths-panel')
-    for (const a of e.actions()) {
-      const b = button('', a.run)
-      const thumb=el('img',b)
-      thumb.src='/lv360/r3/showrooms/livigno/vistas/'+(a.kind==='lift'?'ascensores':a.to)+'.webp'
-      thumb.alt=''
-      el('span', b, a.kind==='exit'?'Salir al pasillo':a.name)
-      b.insertAdjacentHTML('beforeend',icon('M4 12h16m-7-7 7 7-7 7'))
-    }
-    if (m.pins.has(e.scene.id))
-      button('Ver todos los ambientes en el plano', () => e.openPlan())
-    if (e.scene.tour === p.base && m.isLift && !e.actions().some(a=>a.kind==='lift'))
-      button('Elegir piso', () => floors())
-  }
   function plan(parent, mapped, mini) {
     const node = el('div', parent)
     node.className = 'plan'
@@ -239,7 +235,7 @@ export function web(e, list, $) {
       b.onpointerleave=b.onblur=()=>content.querySelectorAll('.plan button')[i].classList.remove('focus')
     })
   }
-  $('mini').onclick = $('map').onclick = () => {
+  $('mini').onclick = () => {
     document.body.classList.remove('folded')
     preferences.removeItem(foldKey)
     $('collapse').hidden = false
@@ -279,9 +275,6 @@ export function web(e, list, $) {
     }
     const target=entry?.hall || (map && map.passage)
     $('return').hidden = !target
-    $('return').innerHTML = entry
-      ? icon(glyph.exit) + 'Salir'
-      : icon(glyph.door) + 'Edificio'
     $('return').onclick = () => {if(entry)e.go(target); else if(target)e.go(target,'return')}
     $('title').textContent = s.name
     const parent=map?t.name:landing?.name
@@ -306,7 +299,7 @@ export function web(e, list, $) {
     $('floors').innerHTML=icon(glyph.lift)+(m.landings.has(s.id)?'Ascensor':'Pisos')
     $('units').hidden=s.tour!==p.base
     $('stage').dataset.landing=m.landings.has(s.id)?'yes':'no'
-    $('map').hidden = $('mini').hidden = !map
+    $('mini').hidden = !map
     $('mini').replaceChildren()
     if (map) {
       el('span', $('mini'), e.plans().length>1?map.name:'Plano · '+t.id)
@@ -332,7 +325,7 @@ export function web(e, list, $) {
         {
           plate: a.door?.plate,
           lift: '↕  Pisos',
-          exit: '↩  Salir',
+          exit: '',
           flight: '↑',
           puerta: '⇧',
           escalera: '↗',
@@ -356,12 +349,8 @@ export function web(e, list, $) {
             flight: glyph.flight,
           }[a.kind] || glyph.arrow,
         )
-        const text = el(
-          'span',
-          b,
-          a.kind === 'lift' ? 'Ascensor' : a.kind === 'exit' ? 'Salir' : a.name,
-        )
-        text.className = 'dest'
+        if (a.kind !== 'exit')
+          el('span', b, a.kind === 'lift' ? 'Ascensor' : a.name).className = 'dest'
         b.removeAttribute('title')
       }
       if (a.kind === 'plate')
@@ -390,7 +379,6 @@ export function web(e, list, $) {
       $('compare').removeAttribute('aria-busy')
       if (e.scene) {
         sync()
-        $('paths').disabled = false
         $('brand').disabled = false
       }
       stage.dataset.ready = String(!!e.scene)
@@ -416,7 +404,7 @@ export function web(e, list, $) {
       if (!b.hidden) {
         const w = b.classList.contains('plate')
           ? 63
-          : (b.classList.contains('lift')||b.classList.contains('exit'))
+          : b.classList.contains('lift')
             ? 64
             : 29
         const x = T.MathUtils.clamp(
@@ -427,7 +415,7 @@ export function web(e, list, $) {
         const low = innerHeight < 470 ? 88 : 104,
           high = Math.max(
             low,
-            innerHeight - (innerWidth < 701 && innerHeight > 470 ? 161 : innerHeight<470?83:119),
+            innerHeight - (innerWidth < 701 && innerHeight > 470 ? 161 : innerHeight<470?108:119),
           )
         const base = T.MathUtils.clamp(((1 - v.y) * innerHeight) / 2, low, high)
         let y = base
@@ -435,8 +423,8 @@ export function web(e, list, $) {
           const proposal = base + Math.ceil(i / 2) * 58 * (i % 2 ? -1 : 1)
           if (proposal < low || proposal > high) continue
           if (
-            innerWidth - x < 230 &&
-            proposal < (innerWidth <= 700 ? 246 : 334) &&
+            innerWidth - x < (innerHeight <= 540 ? 136 : 230) &&
+            proposal < (innerHeight <= 540 ? 172 : innerWidth <= 700 ? 246 : 334) &&
             !$('mini').hidden &&
             !document.body.classList.contains('folded')
           )
@@ -536,5 +524,3 @@ export function web(e, list, $) {
       e.go(hash, 'map')
   }, { signal: abort.signal })
 }
-
-
