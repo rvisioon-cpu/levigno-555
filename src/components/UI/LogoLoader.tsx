@@ -13,9 +13,9 @@ const LogoLoader = ({ className = "fixed inset-0 z-50 bg-black flex items-center
              
              {/* Logo */}
              <img 
-                src="/identity/identity_logo_ISOTIPO.png" 
-                alt="Loading..." 
-                className="w-16 h-16 object-contain relative z-10 animate-pulse" 
+                src="/identity/livigno-logo-negative.png"
+                alt="Cargando Livigno 555"
+                className="w-48 h-16 object-contain relative z-10 animate-pulse"
             />
         </div>
     </div>

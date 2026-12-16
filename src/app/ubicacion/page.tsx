@@ -43,14 +43,15 @@ const DirectionsPage = () => {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   
-  // Initialize panel open on desktop
-  const [isPanelOpen, setIsPanelOpen] = useState(() => {
-    if (typeof window !== 'undefined') {
-        return window.innerWidth >= 768;
-    }
-    return false;
-  });
-  
+  const [isPanelOpen, setIsPanelOpen] = useState(false);
+  useEffect(() => {
+    const wide = window.matchMedia('(min-width: 768px) and (min-height: 520px)');
+    const sync = () => setIsPanelOpen(wide.matches);
+    sync();
+    wide.addEventListener('change', sync);
+    return () => wide.removeEventListener('change', sync);
+  }, []);
+
   const [searchMode, setSearchMode] = useState<'explore' | 'directions'>('explore');
   const [originLocation, setOriginLocation] = useState<[number, number] | null>(null);
   const [destination, setDestination] = useState<[number, number] | null>(null);

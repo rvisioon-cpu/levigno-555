@@ -1,4 +1,5 @@
 "use client";
+import { redirect } from 'next/navigation';
 import { useState } from 'react';
 import { Menu } from 'lucide-react';
 import Sidebar from '@/components/layout/Sidebar';
@@ -9,6 +10,7 @@ const MaquetaPage = () => {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
 
+    if (!config.company?.maquetaUrl) redirect('/showroom');
     return (
         <div className="h-full w-full bg-black relative overflow-hidden">
             {/* GLOBAL SIDEBAR */}

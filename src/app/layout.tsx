@@ -5,8 +5,6 @@ import config from "@/config/config";
 import AnalyticsTracker from "@/components/AnalyticsTracker";
 import IdentityTheme from "@/components/IdentityTheme";
 import ServiceWorkerRegistrar from "@/components/layout/ServiceWorkerRegistrar";
-import UseLandscape from "@/components/layout/UseLandscape";
-import ForcedLandscapeWrapper from "@/components/layout/ForcedLandscapeWrapper";
 
 const montserrat = Montserrat({
   subsets: ["latin"],
@@ -35,11 +33,10 @@ export default function RootLayout({
       >
         <ServiceWorkerRegistrar />
         <IdentityTheme />
-        <UseLandscape />
-        <ForcedLandscapeWrapper>
+        <div className="relative h-full w-full">
           <AnalyticsTracker />
           {children}
-        </ForcedLandscapeWrapper>
+        </div>
       </body>
     </html>
   );

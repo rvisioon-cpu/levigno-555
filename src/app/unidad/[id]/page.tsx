@@ -44,8 +44,25 @@ const UnitPage = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isGalleryOpen, setIsGalleryOpen] = useState(false);
   
-  // Default to hidden on mobile/tablet (LG/XL breakpoint)
-  const [showDetails, setShowDetails] = useState(() => (typeof window !== 'undefined' ? window.innerWidth >= 1280 : true));
+  const fromCatalog = searchParams.get('origen') === 'recorridos';
+  const goBack = () => router.push(fromCatalog ? '/recorridos?unidad='+unitId : '/plantas/'+floor?.id);
+  const [showDetails, setShowDetails] = useState(fromCatalog);
+  const [notice, setNotice] = useState('');
+  useEffect(() => {
+    setShowDetails(fromCatalog || window.matchMedia('(min-width: 1280px)').matches);
+  }, [fromCatalog, unitId]);
+  const share = async () => {
+    const url = window.location.origin + '/unidad/' + unitId + '?origen=recorridos';
+    try {
+      if (navigator.share) await navigator.share({ title: 'Livigno 555 · ' + unitId, url });
+      else {
+        await navigator.clipboard.writeText(url);
+        setNotice('Enlace de la ficha copiado');
+      }
+    } catch (error) {
+      if ((error as Error).name !== 'AbortError') setNotice(url);
+    }
+  };
   
   const [viewMode, setViewMode] = useState<'furnished' | 'unfurnished' | 'plans'>(() => unit?.hasFurnishedView ? 'furnished' : 'plans');
   
@@ -350,7 +367,7 @@ const UnitPage = () => {
 
             {!showDetails && (
                 <button 
-                    onClick={() => router.push(`/plantas/${floor.id}`)} 
+                    onClick={goBack}
                     className="p-3 bg-neutral-800 text-white rounded-full hover:bg-black transition-colors shadow-lg"
                 >
                     <ArrowLeft size={20} />
@@ -371,13 +388,13 @@ const UnitPage = () => {
         {/* Badge - Visible when details hidden */}
         {!showDetails && (
              <div className="px-4 py-2 bg-neutral-600/90 backdrop-blur-sm text-white rounded-md shadow-lg text-xs font-medium tracking-wide">
-                Planta {floor.name}
+                {fromCatalog ? 'Recorridos' : 'Planta '+floor.name}
              </div>
         )}
       </div>
 
       <div 
-        className={`bg-white border-r border-gray-200 flex flex-col shrink-0 z-[60] shadow-xl transition-all duration-300 ease-in-out
+        inert={!showDetails} className={`unit-info bg-white border-r border-gray-200 flex flex-col shrink-0 z-[60] shadow-xl transition-all duration-300 ease-in-out
             ${showDetails 
                 ? 'fixed inset-0 w-full h-full xl:relative xl:w-[420px] xl:h-full xl:inset-auto translate-x-0 opacity-100' 
                 : 'fixed inset-y-0 left-0 w-0 xl:relative xl:w-0 -translate-x-full opacity-0 overflow-hidden'}
@@ -389,15 +406,15 @@ const UnitPage = () => {
             <div className="flex flex-col items-start gap-4 mb-2">
                  <button 
                     onClick={() => setIsSidebarOpen(true)}
-                    className="p-3 rounded-full bg-[#ce994d] hover:bg-[#a87931] text-white shadow-lg transition-all hover:scale-105"
+                    aria-label="Abrir menú" className="p-3 rounded-full bg-[#ce994d] hover:bg-[#a87931] text-white shadow-lg transition-all hover:scale-105"
                     title="Menu"
                  >
                     <Menu size={26} />
                  </button>
                  <button 
-                    onClick={() => router.push(`/plantas/${floor.id}`)} 
+                    onClick={goBack}
                     className="p-2 -ml-2 rounded-full hover:bg-gray-100 transition-colors text-neutral-900"
-                    title="Volver"
+                    title={fromCatalog ? 'Volver a Recorridos' : 'Volver a Plantas'}
                 >
                     <ArrowLeft size={24} />
                 </button>
@@ -428,12 +445,12 @@ const UnitPage = () => {
                         </span>
                     )}
 
-                    <button className="p-2 rounded-full hover:bg-gray-100 transition-colors text-gray-500">
+                    <button type="button" aria-label="Compartir ficha" title="Compartir ficha" onClick={share} className="p-2 rounded-full hover:bg-gray-100 transition-colors text-gray-500">
                         <Share2 size={20} />
                     </button>
                     <button 
                         className="p-2 rounded-full hover:bg-gray-100 transition-colors text-gray-500"
-                        onClick={() => setShowDetails(false)}
+                        aria-label="Ver plano" title="Ver plano" onClick={() => setShowDetails(false)}
                     >
                         <X size={20} cursor="pointer"/>
                     </button>
@@ -441,14 +458,16 @@ const UnitPage = () => {
             </div>
         </div>
 
+        {notice && <p role="status" className="px-6 py-1 text-xs text-brand-primary">{notice}</p>}
         {/* Scrollable Content */}
         <div className="min-h-0 flex-1 overflow-y-auto w-full xl:min-w-[420px]">
              
              {/* [MOBILE View (< XL)] - Compact Centered Icons */}
              {unit.subtitle !== 'Terraza' && (
-             <div className="block xl:hidden px-6 py-4 flex flex-col justify-center h-full">
-                 <div className="bg-gray-50 rounded-2xl p-6 flex justify-center">
-                    <ul className="flex items-center gap-8 sm:gap-12">
+             <div className="xl:hidden px-6 py-4 flex flex-col justify-center min-h-full gap-4">
+                 {has360 && <img className="unit-photo" src={'/lv360/r3/showrooms/livigno/fichas/' + unit.id + '.jpg'} alt={'Vista interior del departamento ' + unit.id} />}
+                    <div className="bg-gray-50 rounded-2xl p-4 flex justify-center">
+                    <ul className="flex w-full items-center justify-around gap-2">
                         <li className="flex flex-col items-center gap-2 text-neutral-700">
                             <Ruler strokeWidth={1.5} className="text-brand-gold" size={24} />
                             <span className="text-xs font-bold uppercase tracking-wider">{unit.dimensions > 0 ? `${unit.dimensions.toFixed(2)} m²` : 'Área por confirmar'}</span>
@@ -456,11 +475,11 @@ const UnitPage = () => {
                         </li>
                         <li className="flex flex-col items-center gap-2 text-neutral-700">
                             <Bed strokeWidth={1.5} className="text-brand-gold" size={24} />
-                            <span className="text-xs font-bold uppercase tracking-wider">{unit.bedrooms} Rec</span>
+                            <span className="text-xs font-bold uppercase tracking-wider">{unit.bedrooms} dorm.</span>
                         </li>
                         <li className="flex flex-col items-center gap-2 text-neutral-700">
                              <Bath strokeWidth={1.5} className="text-brand-gold" size={24} />
-                             <span className="text-xs font-bold uppercase tracking-wider">{unit.bathrooms} Baños</span>
+                             <span className="text-xs font-bold uppercase tracking-wider">{unit.bathrooms} {unit.bathrooms === 1 ? 'baño' : 'baños'}</span>
                         </li>
                     </ul>
                  </div>
@@ -504,11 +523,11 @@ const UnitPage = () => {
                         </li>
                         <li className="flex items-center gap-4 text-neutral-700">
                             <Bed strokeWidth={1.5} className="text-brand-gold" size={22} />
-                            <span className="text-sm font-medium">{unit.bedrooms} Recámaras</span>
+                            <span className="text-sm font-medium">{unit.bedrooms} {unit.bedrooms === 1 ? 'dormitorio' : 'dormitorios'}</span>
                         </li>
                         <li className="flex items-center gap-4 text-neutral-700">
                              <Bath strokeWidth={1.5} className="text-brand-gold" size={22} />
-                             <span className="text-sm font-medium">{unit.bathrooms} Baños</span>
+                             <span className="text-sm font-medium">{unit.bathrooms} {unit.bathrooms === 1 ? 'baño' : 'baños'}</span>
                         </li>
                     </ul>
                 </div>
@@ -518,26 +537,25 @@ const UnitPage = () => {
         </div>
 
         {/* Footer Actions */}
-        <div className="p-6 border-t border-gray-100 bg-white w-full xl:min-w-[420px] flex flex-col gap-4">
-             {/* Brochure & Disclaimer Group (Row on Mobile/Landscape, Stacked on Desktop) */}
-             <div className="flex flex-row items-center gap-4 lg:flex-col lg:gap-6">
+        <div className="unit-actions p-6 border-t border-gray-100 bg-white w-full xl:min-w-[420px] flex flex-col gap-4">
+             {has360 && <div className="unit-links xl:hidden">
+                <button onClick={() => setShowDetails(false)}>Ver plano</button>
+                <button onClick={open360}><Rotate3d size={18} />Recorrer 360°</button>
+             </div>}
+
                  {/* Brochure Button */}
                  {brochureUrl && <button
                     onClick={() => setIsBrochureOpen(true)}
-                    className="flex-1 lg:w-full py-4 bg-brand-primary text-white rounded-xl font-bold text-sm transition-colors shadow-sm border border-gray-100"
+                    className="w-full py-3 bg-brand-primary text-white rounded-xl font-bold text-sm transition-colors shadow-sm border border-gray-100"
                  >
                      Ver Brochure
                  </button>}
-
-                 {/* Disclaimer */}
-                 <p className="flex-1 text-center text-xs text-gray-400 font-medium whitespace-nowrap lg:whitespace-normal">Disclaimer</p>
-             </div>
 
              {/* Request Info Button (Row Style) */}
              {unit.subtitle !== 'Terraza' && (
              <button 
                 onClick={() => setIsRequestModalOpen(true)}
-                className="w-full flex items-center justify-between py-2 group mt-2"
+                className="w-full flex items-center justify-between py-2 group"
              >
                  <span className="font-bold text-sm text-neutral-900 group-hover:text-brand-primary transition-colors">Solicitar información</span>
                  <Mail size={22} className="text-gray-300 group-hover:text-brand-primary transition-colors" />

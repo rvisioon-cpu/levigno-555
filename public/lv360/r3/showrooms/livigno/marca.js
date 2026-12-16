@@ -1,3 +1,4 @@
+import { residences } from './residencias.js'
 const base='/lv360/r3/showrooms/livigno/'
 export const mark='<span class="livigno" role="img" aria-label="Livigno 555"></span>'
 export const partner='<img class="partner" alt="Santa Cruz y Kayen Grupo Inmobiliario" src="'+base+'santa-cruz-kayen-white.png">'
@@ -84,6 +85,7 @@ export function catalog(el,e,close) {
   }
   el.querySelector('.chapters').append(a)
  }
+ residences(el,e,close)
 }
 export function landing(){
  document.body.className='home'
@@ -112,7 +114,7 @@ export function portal(el,inside){
   if(from && /^(?:[2-9]|1[0-6])0[123]$/.test(from)){
     const back=document.createElement('a')
     back.className='unit-return'
-    back.href='/unidad/'+from
+    back.href='/unidad/'+from+'?origen=recorridos'
     back.textContent='Ficha '+from
     btn.after(back)
   }

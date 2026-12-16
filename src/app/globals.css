@@ -71,30 +71,12 @@ html, body {
   font-family: 'Inter', sans-serif;
 }
 
-.livigno-landscape {
-  position: fixed;
-  inset: 50% auto auto 50%;
-  width: 100dvh;
-  height: 100vw;
-  transform: translate(-50%, -50%) rotate(90deg);
-  overflow: hidden;
-  background-color: black;
-  z-index: 1;
-}
-
 .premap-intro {
   position: fixed;
   inset: 0;
 }
 
-@media (orientation: portrait) and (pointer: coarse) {
-  .premap-intro {
-    inset: 50% auto auto 50%;
-    width: 100dvh;
-    height: 100vw;
-    transform: translate(-50%, -50%) rotate(90deg);
-  }
-}
+
 
 /* Custom Scrollbar Utilities */
 .scrollbar-thin {
@@ -305,4 +287,33 @@ html, body {
   .livigno-menu-footer > div > div:last-child { gap: 10px; }
   .livigno-menu-footer span:last-child { font-size: 11px; }
   .livigno-menu-close { top: 12px; right: max(14px, env(safe-area-inset-right)); }
+}
+
+.unit-info .unit-photo{width:100%;max-height:32dvh;object-fit:cover;border-radius:18px}
+@media(max-width:1279px){
+  .unit-info:not([inert]){overflow-y:auto;overscroll-behavior:contain}
+  .unit-info > div:first-child{padding:16px 20px 8px}
+  .unit-info > div:first-child > div:first-child{flex-direction:row;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px}
+  .unit-info > div:first-child > div:first-child button:last-child{background:#f4f6f6;margin:0;border-radius:30px;font-size:13px;padding:10px}
+  .unit-info > .overflow-y-auto{flex-shrink:0;min-height:auto;overflow:visible}
+  .unit-info .unit-links{display:flex;gap:10px}
+  .unit-links button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:600;color:#12343a;border:1px solid #18353a36;border-radius:26px;min-height:46px}
+  .unit-links button:last-child{background:#103139;color:#ffdb99}
+  .unit-actions{padding:16px 20px;gap:10px}
+  .unit-info .unit-photo{height:clamp(140px,27dvh,310px)}
+  .unit-info .unit-photo+div{padding:16px 4px;text-align:center}
+}
+@media(max-width:1279px) and (orientation:landscape) and (max-height:620px){
+  .unit-info:not([inert]){display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;align-content:center}
+  .unit-info > div:first-child{grid-column:1;grid-row:1}
+  .unit-info > .overflow-y-auto{grid-column:2;grid-row:1 / span 2;align-self:center}
+  .unit-info .unit-actions{grid-column:1;grid-row:2;padding:8px 18px}
+  .unit-info .unit-photo{height:40dvh}
+  .unit-info .unit-photo+div{padding:10px 2px}
+  .unit-info .unit-links button{font-size:12px}
+}
+@media(max-width:360px){
+  .unit-info .unit-links button{font-size:12px;gap:4px}
+  .unit-info h1{font-size:22px}
+  .unit-info .unit-photo+div span{font-size:10px}
 }
