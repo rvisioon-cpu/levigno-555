@@ -1,30 +1,25 @@
 import {landing} from './showrooms/livigno/marca.js'
 import { build, theme } from './core/model.js'
-// Retain the event ID across iframe reloads in this tab, never across different tours.
+// Count the first loaded scene of each opening, not hotspot or version changes.
 function trackReadyTours(viewer) {
-  const visits = new Map();
+  let visit;
   viewer.events.addEventListener('ready', () => {
     const tour = viewer.scene?.tour;
-    if (!tour || !viewer.model.tours.has(tour) || visits.has(tour)) return;
-    if (!globalThis.crypto?.randomUUID) return;
-    const key = 'livigno-tour-visit:' + tour;
-    let id = crypto.randomUUID();
-    try {
-      const saved = sessionStorage.getItem(key);
-      if (saved) id = saved;
-      else sessionStorage.setItem(key, id);
-    } catch { /* Storage can be disabled; in-viewer deduplication still works. */ }
-    visits.set(tour, id);
+    if (!tour || !viewer.model.tours.has(tour) || !globalThis.crypto?.randomUUID) return;
+    if (!visit || visit.tour !== tour) visit = { tour, id: crypto.randomUUID(), sent: false };
+    const opening = visit;
+    if (opening.sent) return;
+    opening.sent = true;
     const width = window.innerWidth;
     const deviceType = width < 768 ? 'mobile' : width < 1024 ? 'tablet' : 'desktop';
     fetch('/api/analytics/hit', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({path: '/recorridos/visita/' + tour, deviceType, eventId: id}),
+      body: JSON.stringify({path: '/recorridos/visita/' + tour, deviceType, eventId: opening.id}),
       keepalive: true,
     }).then(response => response.ok ? response.json() : null)
-      .then(result => { if (!result?.success) visits.delete(tour); })
-      .catch(() => visits.delete(tour));
+      .then(result => { if (!result?.success) opening.sent = false; })
+      .catch(() => { opening.sent = false; });
   });
 }
 const $ = (id) => document.getElementById(id)
