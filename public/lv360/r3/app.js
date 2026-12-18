@@ -1,5 +1,27 @@
 import {landing} from './showrooms/livigno/marca.js'
 import { build, theme } from './core/model.js'
+// Count the first loaded scene of each opening, not hotspot or version changes.
+function trackReadyTours(viewer) {
+  let visit;
+  viewer.events.addEventListener('ready', () => {
+    const tour = viewer.scene?.tour;
+    if (!tour || !viewer.model.tours.has(tour) || !globalThis.crypto?.randomUUID) return;
+    if (!visit || visit.tour !== tour) visit = { tour, id: crypto.randomUUID(), sent: false };
+    const opening = visit;
+    if (opening.sent) return;
+    opening.sent = true;
+    const width = window.innerWidth;
+    const deviceType = width < 768 ? 'mobile' : width < 1024 ? 'tablet' : 'desktop';
+    fetch('/api/analytics/hit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({path: '/recorridos/visita/' + tour, deviceType, eventId: opening.id}),
+      keepalive: true,
+    }).then(response => response.ok ? response.json() : null)
+      .then(result => { if (!result?.success) opening.sent = false; })
+      .catch(() => { opening.sent = false; });
+  });
+}
 const $ = (id) => document.getElementById(id)
 const notice = (text) => {
   $('status').textContent = text
@@ -41,6 +63,7 @@ try {
   const owner = model.tours.get(scene.tour)
   if (owner.voice) model.p.voice = owner.voice
   const e = engine(model, t, $('view'), $('audio'), notice)
+  trackReadyTours(e)
   web(e, list, $)
   xr(e, $)
   if (await e.go(scene.id, 'initial', empty)) {

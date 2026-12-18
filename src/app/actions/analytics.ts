@@ -2,9 +2,14 @@
 
 import { getDb } from "@/lib/db";
 import { pageViews, prospects, units, users, logs, floors, appointments } from "@/lib/db/schema";
-import { eq, and, isNull, isNotNull, gte, lte, count, desc, like, sql } from "drizzle-orm";
+import { eq, and, isNull, isNotNull, gte, lte, count, desc, like, notLike, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
+import immersiveProject from "../../../public/lv360/r3/showrooms/livigno/project.json";
+
+const TOUR_VISIT_PREFIX = "/recorridos/visita/";
+const TOUR_EVENT_ID_PREFIX = "iv-livigno-";
+const tourIds = new Set(immersiveProject.tours.map(({ id }) => id));
 
 // Utility to calculate monthly growth percentage
 function calculateGrowth(current: number, previous: number): string {
@@ -16,9 +21,27 @@ function calculateGrowth(current: number, previous: number): string {
 }
 
 // Action to track a page view
-export async function trackPageView(path: string, deviceType: string) {
+export async function trackPageView(path: string, deviceType: string, eventId?: unknown) {
   try {
     const db = await getDb();
+
+    if (path.startsWith(TOUR_VISIT_PREFIX)) {
+      const tourId = path.slice(TOUR_VISIT_PREFIX.length);
+      if (!tourIds.has(tourId) || typeof eventId !== "string" || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(eventId)) {
+        return { success: false, error: "Invalid tour visit" };
+      }
+      const matchingUnits = tourId === "edificio" ? [] : await db.select({ id: units.id }).from(units)
+        .where(and(eq(units.identifier, tourId), isNull(units.deletedAt))).limit(2);
+      const unitId = matchingUnits.length === 1 ? matchingUnits[0].id : null;
+      await db.insert(pageViews).values({
+        id: `${TOUR_EVENT_ID_PREFIX}${tourId}-${eventId.toLowerCase()}`,
+        path,
+        unitId,
+        deviceType: ["mobile", "tablet", "desktop"].includes(deviceType) ? deviceType : "desktop",
+        duration: 0,
+      }).onConflictDoNothing({ target: pageViews.id });
+      return { success: true, pageViewId: null };
+    }
     
     // Extract unit ID from path if visiting a unit page (e.g. /unidad/unit_2_201)
     let unitId: string | null = null;
@@ -126,17 +149,24 @@ export async function getDashboardStats(filters?: {
     const prevStart = new Date(start.getTime() - durationMs);
     const prevEnd = new Date(end.getTime() - durationMs);
 
+    // Confirmed Immersive Visioon openings are separate from legacy page views.
+    const tourEventIdPattern = `${TOUR_EVENT_ID_PREFIX}%`;
+    const legacyPageView = notLike(pageViews.id, tourEventIdPattern);
+    const [tourVisitsResult] = await db.select({ count: count() }).from(pageViews)
+      .where(and(like(pageViews.id, tourEventIdPattern), like(pageViews.path, `${TOUR_VISIT_PREFIX}%`), gte(pageViews.createdAt, start), lte(pageViews.createdAt, end)));
+    const confirmedTourVisits = tourVisitsResult?.count || 0;
+
     // 1. Visitas Totales
     const [visitsResult] = await db
       .select({ count: count() })
       .from(pageViews)
-      .where(and(gte(pageViews.createdAt, start), lte(pageViews.createdAt, end)));
+      .where(and(legacyPageView, gte(pageViews.createdAt, start), lte(pageViews.createdAt, end)));
     const totalVisits = visitsResult?.count || 0;
 
     const [prevVisitsResult] = await db
       .select({ count: count() })
       .from(pageViews)
-      .where(and(gte(pageViews.createdAt, prevStart), lte(pageViews.createdAt, prevEnd)));
+      .where(and(legacyPageView, gte(pageViews.createdAt, prevStart), lte(pageViews.createdAt, prevEnd)));
     const prevVisits = prevVisitsResult?.count || 0;
     const visitsGrowth = calculateGrowth(totalVisits, prevVisits);
 
@@ -282,7 +312,7 @@ export async function getDashboardStats(filters?: {
       .from(pageViews)
       .innerJoin(units, eq(pageViews.unitId, units.id))
       .innerJoin(floors, eq(units.floorId, floors.id))
-      .where(and(isNotNull(pageViews.unitId), gte(pageViews.createdAt, start), lte(pageViews.createdAt, end)));
+      .where(and(legacyPageView, isNotNull(pageViews.unitId), gte(pageViews.createdAt, start), lte(pageViews.createdAt, end)));
 
     const unitStatsMap = new Map<string, {
       unitId: string;
@@ -351,7 +381,7 @@ export async function getDashboardStats(filters?: {
         count: count(pageViews.id),
       })
       .from(pageViews)
-      .where(and(gte(pageViews.createdAt, start), lte(pageViews.createdAt, end)))
+      .where(and(legacyPageView, gte(pageViews.createdAt, start), lte(pageViews.createdAt, end)))
       .groupBy(pageViews.deviceType);
 
     const mobileViews = rawDevices.find(d => d.deviceType === "mobile")?.count || 0;
@@ -374,7 +404,7 @@ export async function getDashboardStats(filters?: {
         createdAt: pageViews.createdAt,
       })
       .from(pageViews)
-      .where(and(gte(pageViews.createdAt, start), lte(pageViews.createdAt, end)));
+      .where(and(legacyPageView, gte(pageViews.createdAt, start), lte(pageViews.createdAt, end)));
 
     const mapPathToZone = (path: string): string => {
       if (path === "/" || path === "/index") return "Inicio / Portada";
@@ -559,6 +589,7 @@ export async function getDashboardStats(filters?: {
       success: true,
       data: {
         totalVisits,
+        confirmedTourVisits,
         visitsGrowth,
         totalProspects,
         prospectsGrowth,
@@ -591,6 +622,7 @@ export async function getDashboardStats(filters?: {
       error: String(error),
       data: {
         totalVisits: 0,
+        confirmedTourVisits: 0,
         visitsGrowth: "0%",
         totalProspects: 0,
         prospectsGrowth: "0%",
