@@ -1,5 +1,32 @@
 import {landing} from './showrooms/livigno/marca.js'
 import { build, theme } from './core/model.js'
+// Retain the event ID across iframe reloads in this tab, never across different tours.
+function trackReadyTours(viewer) {
+  const visits = new Map();
+  viewer.events.addEventListener('ready', () => {
+    const tour = viewer.scene?.tour;
+    if (!tour || !viewer.model.tours.has(tour) || visits.has(tour)) return;
+    if (!globalThis.crypto?.randomUUID) return;
+    const key = 'livigno-tour-visit:' + tour;
+    let id = crypto.randomUUID();
+    try {
+      const saved = sessionStorage.getItem(key);
+      if (saved) id = saved;
+      else sessionStorage.setItem(key, id);
+    } catch { /* Storage can be disabled; in-viewer deduplication still works. */ }
+    visits.set(tour, id);
+    const width = window.innerWidth;
+    const deviceType = width < 768 ? 'mobile' : width < 1024 ? 'tablet' : 'desktop';
+    fetch('/api/analytics/hit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({path: '/recorridos/visita/' + tour, deviceType, eventId: id}),
+      keepalive: true,
+    }).then(response => response.ok ? response.json() : null)
+      .then(result => { if (!result?.success) visits.delete(tour); })
+      .catch(() => visits.delete(tour));
+  });
+}
 const $ = (id) => document.getElementById(id)
 const notice = (text) => {
   $('status').textContent = text
@@ -41,6 +68,7 @@ try {
   const owner = model.tours.get(scene.tour)
   if (owner.voice) model.p.voice = owner.voice
   const e = engine(model, t, $('view'), $('audio'), notice)
+  trackReadyTours(e)
   web(e, list, $)
   xr(e, $)
   if (await e.go(scene.id, 'initial', empty)) {
