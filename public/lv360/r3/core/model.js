@@ -69,6 +69,12 @@ export function build(p) {
       'vista compartida ' + s.id,
     )
     check(s.mapView == null || angle(s.mapView), 'encuadre de plano ' + s.id)
+    if (s.liftDoors != null)
+      check(
+        (floors.has(s.id) || s.call) && Array.isArray(s.liftDoors) &&
+        s.liftDoors.length === 2 && s.liftDoors.every(angle),
+        'puertas de ascensor ' + s.id,
+      )
     if (s.slug != null) {
       const key = s.tour + '/' + s.slug
       check(

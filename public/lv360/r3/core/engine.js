@@ -81,6 +81,7 @@ export function engine(model, theme, canvas, audioButton, notice) {
     renderer.setSize(innerWidth, innerHeight, false)
     camera.aspect = innerWidth / innerHeight
     const v = e.scene?.verticalFov
+    const paired = e.scene?.liftDoors && model.floors.has(e.scene.id) && !model.floors.get(e.scene.id).units
     const fov = e.fitDoors
       ? 128
       : v
@@ -90,39 +91,35 @@ export function engine(model, theme, canvas, audioButton, notice) {
       deg(
         2 *
           Math.atan(
-            Math.tan(rad(T.MathUtils.clamp(fov, 77, 133) / 2)) / camera.aspect,
+            Math.tan(rad(T.MathUtils.clamp(fov, paired ? 89 : 77, 133) / 2)) / camera.aspect,
           ),
       ) * e.zoom,
       32,
-      110,
+      paired ? 124 : 110,
     )
     e.baseFov = camera.fov
     camera.updateProjectionMatrix()
   }
   function actions() {
-    const result = [],
-      seen = new Set()
+    const result = []
     for (const l of model.edges(e.scene.id, e.empty).values()) {
-      if (l.kind === 'lift' && seen.has('lift')) continue
-      seen.add(l.kind)
-      const name =
-        l.kind === 'lift'
-          ? 'Elegir piso'
-          : l.kind === 'exit'
-            ? 'Salir al rellano'
-            : l.kind === 'plate'
-              ? 'Entrar a ' + l.door.name
-              : model.scenes.get(l.to).name
+      // Los viajes son enlaces entre pisos. Las puertas visibles dependen de la toma.
+      if (l.kind === 'lift') continue
+      const name = l.kind === 'exit' ? 'Salir al rellano'
+        : l.kind === 'plate' ? 'Entrar a ' + l.door.name
+        : model.scenes.get(l.to).name
+      result.push({ ...l, at: l.marker ?? l.at, name, run: () => go(l.to) })
+    }
+    const fallback = model.floors.get(e.scene.id)?.lift || e.scene.call
+    const doors = e.scene.liftDoors ?? (fallback ? [fallback] : [])
+    doors.forEach((at, i) => {
+      const side = doors.length === 1 ? '' : i === 0 ? 'izquierdo' : 'derecho'
       result.push({
-        ...l,
-        at: l.marker ?? l.at,
-        name,
-        run: () => (l.kind === 'lift' ? emit('floors') : go(l.to)),
+        kind: 'lift', at, side, to: 'call-' + e.scene.id + '-' + i,
+        name: side ? 'Ascensor ' + side + ' · Elegir piso' : 'Elegir piso',
+        run: () => emit('floors'),
       })
-    }
-    if(e.scene.call && !seen.has('lift')){
-      result.push({kind:'lift',name:'Llamar al ascensor',to:'call-'+e.scene.id,at:e.scene.call,run:()=>emit('floors')})
-    }
+    })
     return result
   }
   async function selectFloor(to, shortcut = true) {

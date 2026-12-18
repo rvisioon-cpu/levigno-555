@@ -185,31 +185,33 @@ export function elevatorPanel(floors, theme, cabin = false) {
       const top = f.code === 'AZ'
       const base = garages.includes(f)
       const k = Math.min(1, sx, sy * 1.25)
-      const w = cell.w * sx - 10 * k, h = cell.h * sy - 10 * k
+      const h = Math.min(cell.h * sy - 10 * k, cell.w * sx - 10 * k, 60)
+      const w = top || base ? cell.w * sx - 10 * k : h
       c.save()
       c.translate(cell.x * sx, cell.y * sy)
-      const fill = gradient(c.createLinearGradient(0, -h / 2, 0, h / 2),
-        ...(lit ? ['#ffdc9e', '#f1ba6e'] : hover ? ['#35565b', '#27484e']
-          : top || base ? ['#183940', '#113137'] : ['#25474d', '#1b3b42']))
-      box(c, -w/2, -h/2, w, h, 12*k, fill,
-        lit || hover ? theme.accent : top ? '#dfbf855f' : '#dce9dd42', hover ? 1.6 : 1)
-      const ink = lit ? theme.ink : theme.paper
+      const fill = gradient(c.createLinearGradient(0, -h/2, 0, h/2),
+        ...(lit ? ['#ffda9d', '#efb96f'] : hover ? ['#315762', '#1b4149'] : ['#183e46', '#0b282f']))
       const gold = lit ? theme.ink : theme.accent
+      const edge = lit || hover ? theme.accent : top ? '#f6cb84bb' : '#fff3d870'
+      c.shadowColor = lit ? '#ffbd6059' : '#0014198a'
+      c.shadowBlur = lit ? 11 : 6
+      c.shadowOffsetY = 2
+      box(c, -w/2, -h/2, w, h, h/2, fill, edge, hover ? 1.8 : 1)
+      c.shadowColor = 'transparent'
+      if (!top && !base) {
+        box(c, -h/2+3.5, -h/2+3.5, h-7, h-7, h/2-3.5,
+          'transparent', lit ? '#78502075' : hover ? '#f6cb8480' : '#eac89640')
+      }
       c.scale(k, k)
       if (top) {
         c.strokeStyle = gold
-        c.lineWidth = 1.7
+        c.lineWidth = 1.55
         c.lineCap = 'round'
         c.stroke(new Path2D('M-56 4h22m-18 4h14m-14-4a7 7 0 0 1 14 0m-7-10v-3m-7 5-2-2m16 2 2-2'))
-        type(c, f.name, 15, 1, '600 17px ' + theme.font, ink, 140)
+        type(c, f.name, 15, 1, '600 17px ' + theme.font, gold, 140)
       } else {
-        const lobby = f.code === '1'
-        if (lobby) {
-          c.fillStyle = gold
-          c.fill(new Path2D('M-10-7l2 4.7 5 .5-3.8 3.4 1 5-4.2-2.6-4.2 2.6 1-5-3.8-3.4 5-.5Z'))
-        }
-        type(c, f.code, lobby ? 6 : 0, 1,
-          (base ? '600 18px ' : '600 22px ') + theme.font, base ? gold : ink, 60)
+        type(c, f.code, 0, 1, (base ? '600 17px ' : '550 21px ') + theme.font,
+          base || lit || hover ? gold : theme.paper, 60)
       }
       c.restore()
     }

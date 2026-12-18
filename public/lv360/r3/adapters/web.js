@@ -123,7 +123,7 @@ export function web(e, list, $) {
     const current = m.landings.get(e.scene.id) || m.floors.get(e.scene.id)
     const display = el('div',content)
     display.className = 'lift-display'
-    display.innerHTML = icon(glyph.lift)
+    display.innerHTML = mark
     const info = el('div',display)
     const label = el('span',info)
     const detail = el('b',info)
@@ -140,8 +140,8 @@ export function web(e, list, $) {
       active = f
       chosen = selected
       const level = f || current
-      label.textContent = level ? 'Ascensor · ' + level.name : 'Ascensor'
-      detail.textContent = f ? caption(f) : 'Elige tu destino'
+      label.textContent = level ? (f ? level.name : 'Ascensor · ' + level.name) : 'Ascensor'
+      detail.textContent = f ? caption(f) : 'Elige un piso'
       board.paint(selected ? f.hall : current?.hall, null, f?.hall)
     }
     const resize = new ResizeObserver(() => show(active, chosen))
@@ -347,7 +347,10 @@ export function web(e, list, $) {
       b.title = a.name
       if(a.kind!=='plate')b.setAttribute('aria-label',a.kind==='exit'?'Salir al pasillo':a.name)
       if (a.door) b.dataset.material = a.door.material
-      if(a.kind==='lift')b.dataset.to='ascensor'
+      if(a.kind==='lift'){
+        b.dataset.to='ascensor'
+        if(a.side) b.dataset.side=a.side
+      }
       if (a.kind === 'plate') b.dataset.brand = 'LIVIGNO 555'
       if (a.kind !== 'plate') {
         b.innerHTML = icon(
@@ -415,7 +418,7 @@ export function web(e, list, $) {
         const w = b.classList.contains('plate')
           ? 63
           : b.classList.contains('lift')
-            ? 64
+            ? (innerWidth <= 540 && b.dataset.side ? 39 : 74)
             : 29
         const x = T.MathUtils.clamp(
           ((1 + v.x) * innerWidth) / 2,
