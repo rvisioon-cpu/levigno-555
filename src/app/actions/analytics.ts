@@ -5,6 +5,10 @@ import { pageViews, prospects, units, users, logs, floors, appointments } from "
 import { eq, and, isNull, isNotNull, gte, lte, count, desc, like, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
+import immersiveProject from "../../../public/lv360/r3/showrooms/livigno/project.json";
+
+const TOUR_VISIT_PREFIX = "/recorridos/visita/";
+const tourIds = new Set(immersiveProject.tours.map(({ id }) => id));
 
 // Utility to calculate monthly growth percentage
 function calculateGrowth(current: number, previous: number): string {
@@ -16,9 +20,27 @@ function calculateGrowth(current: number, previous: number): string {
 }
 
 // Action to track a page view
-export async function trackPageView(path: string, deviceType: string) {
+export async function trackPageView(path: string, deviceType: string, eventId?: unknown) {
   try {
     const db = await getDb();
+
+    if (path.startsWith(TOUR_VISIT_PREFIX)) {
+      const tourId = path.slice(TOUR_VISIT_PREFIX.length);
+      if (!tourIds.has(tourId) || typeof eventId !== "string" || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(eventId)) {
+        return { success: false, error: "Invalid tour visit" };
+      }
+      const matchingUnits = tourId === "edificio" ? [] : await db.select({ id: units.id }).from(units)
+        .where(and(eq(units.identifier, tourId), isNull(units.deletedAt))).limit(2);
+      const unitId = matchingUnits.length === 1 ? matchingUnits[0].id : null;
+      await db.insert(pageViews).values({
+        id: `iv-livigno-${tourId}-${eventId.toLowerCase()}`,
+        path,
+        unitId,
+        deviceType: ["mobile", "tablet", "desktop"].includes(deviceType) ? deviceType : "desktop",
+        duration: 0,
+      }).onConflictDoNothing({ target: pageViews.id });
+      return { success: true, pageViewId: null };
+    }
     
     // Extract unit ID from path if visiting a unit page (e.g. /unidad/unit_2_201)
     let unitId: string | null = null;
@@ -381,7 +403,8 @@ export async function getDashboardStats(filters?: {
       if (path.startsWith("/showroom")) return "Showroom";
       if (path.startsWith("/plantas")) return "Planos";
       if (path.startsWith("/maqueta")) return "Maqueta 3D";
-      if (path.startsWith("/recorridos")) return "Recorridos 3D";
+      if (path.startsWith(TOUR_VISIT_PREFIX)) return "Recorridos 3D";
+      if (path.startsWith("/recorridos")) return "Catálogo / enlaces de recorridos";
       if (path.startsWith("/avance-de-obra")) return "Avance de Obra";
       if (path.startsWith("/galeria")) return "Galería";
       if (path.startsWith("/ubicacion")) return "Ubicación";
