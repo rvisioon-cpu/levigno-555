@@ -164,6 +164,15 @@ export default function DashboardClient({ initialStats, userRole }: DashboardCli
       borderColor: "border-indigo-200/50",
     },
     {
+      title: "Visitas a recorridos 3D",
+      value: (stats.zonesBreakdown?.find((zone: { name: string; count: number }) => zone.name === "Recorridos 3D")?.count ?? 0).toLocaleString(),
+      change: "Recorridos abiertos",
+      icon: Eye,
+      color: "text-violet-600",
+      iconBg: "bg-violet-100",
+      borderColor: "border-violet-200/50",
+    },
+    {
       title: isSeller ? "Mis Prospectos" : "Prospectos (Formularios)",
       value: stats.totalProspects.toLocaleString(),
       change: stats.prospectsGrowth,
