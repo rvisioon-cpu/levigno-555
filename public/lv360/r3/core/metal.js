@@ -150,22 +150,69 @@ export function floorCells(floors) {
     row: i < bottom ? rows - 1 : rows - 2 - Math.floor((i - bottom) / 3),
   }))
 }
-// La misma textura y las mismas coordenadas para el selector y la cabina 3D.
-export function elevatorPanel(floors, theme) {
-  const width = 432, height = Math.ceil(floors.length / 3) * 130 + 68
-  const c = surface(width, height)
-  const cells = floorCells(floors).map(({ f, col, row }) => ({
-    f, x: 86 + 130 * col, y: 123 + 130 * row,
+// Una sola geometría para la pantalla táctil y las coordenadas UV de la cabina.
+export function elevatorPanel(floors, theme, cabin = false) {
+  const roof = floors.filter(f => f.code === 'AZ')
+  const garages = floors.filter(f => /^S\d+$/.test(f.code))
+  const levels = floors.filter(f => !roof.includes(f) && !garages.includes(f))
+  const rows = []
+  if (roof.length) rows.push(roof)
+  for (let i = Math.ceil(levels.length / 4) - 1; i >= 0; i--)
+    rows.push(levels.slice(i * 4, i * 4 + 4))
+  if (garages.length) rows.push(garages)
+
+  const pad = cabin ? 14 : 0
+  const width = 336 + pad * 2, height = rows.length * 66 + pad * 2
+  const cells = rows.flatMap((row, r) => row.map((f, col) => {
+    const w = 336 / row.length
+    return { f, x: pad + (col + .5) * w, y: pad + (r + .5) * 66, w, h: 66 }
   }))
+  const c = surface(width, height, 3)
   function paint(selected, queued = null, focus = null) {
-    box(c, 0, 0, width, height, 16, '#0f0d0b')
-    box(c, 5, 5, 422, height - 10, 12,
-      horizontal(c, width, '#846343', '#f6ddb7', '#957455', '#ffe2ae'))
-    box(c, 10, 10, 412, height - 20, 8,
-      horizontal(c, width, '#201e1c', '#38332d', '#161513'))
-    type(c, theme.brand, 216, 46, '500 33px ' + theme.font, theme.paper, 355, 1)
-    for (const { f, x, y } of cells)
-      keycap(c, x, y, 52, f.code, theme, f.hall === selected || f.hall === queued, f.hall === focus)
+    // El lienzo se adapta al alto disponible sin deformar números ni iconos.
+    const sx = c.canvas.clientWidth / width || 1
+    const sy = c.canvas.clientHeight / height || 1
+    c.setTransform(3 / sx, 0, 0, 3 / sy, 0, 0)
+    c.clearRect(0, 0, width * sx, height * sy)
+    if (cabin) {
+      box(c, 0, 0, width, height, 18, horizontal(c, width, '#917957', '#f8ddaa', '#988061'))
+      box(c, 3, 3, width - 6, height - 6, 16, '#0b282e')
+    }
+    for (const cell of cells) {
+      const { f } = cell
+      const lit = f.hall === selected || f.hall === queued
+      const hover = f.hall === focus && !lit
+      const top = f.code === 'AZ'
+      const base = garages.includes(f)
+      const k = Math.min(1, sx, sy * 1.25)
+      const w = cell.w * sx - 10 * k, h = cell.h * sy - 10 * k
+      c.save()
+      c.translate(cell.x * sx, cell.y * sy)
+      const fill = gradient(c.createLinearGradient(0, -h / 2, 0, h / 2),
+        ...(lit ? ['#ffdc9e', '#f1ba6e'] : hover ? ['#35565b', '#27484e']
+          : top || base ? ['#183940', '#113137'] : ['#25474d', '#1b3b42']))
+      box(c, -w/2, -h/2, w, h, 12*k, fill,
+        lit || hover ? theme.accent : top ? '#dfbf855f' : '#dce9dd42', hover ? 1.6 : 1)
+      const ink = lit ? theme.ink : theme.paper
+      const gold = lit ? theme.ink : theme.accent
+      c.scale(k, k)
+      if (top) {
+        c.strokeStyle = gold
+        c.lineWidth = 1.7
+        c.lineCap = 'round'
+        c.stroke(new Path2D('M-56 4h22m-18 4h14m-14-4a7 7 0 0 1 14 0m-7-10v-3m-7 5-2-2m16 2 2-2'))
+        type(c, f.name, 15, 1, '600 17px ' + theme.font, ink, 140)
+      } else {
+        const lobby = f.code === '1'
+        if (lobby) {
+          c.fillStyle = gold
+          c.fill(new Path2D('M-10-7l2 4.7 5 .5-3.8 3.4 1 5-4.2-2.6-4.2 2.6 1-5-3.8-3.4 5-.5Z'))
+        }
+        type(c, f.code, lobby ? 6 : 0, 1,
+          (base ? '600 18px ' : '600 22px ') + theme.font, base ? gold : ink, 60)
+      }
+      c.restore()
+    }
   }
   return { canvas: c.canvas, width, height, cells, paint }
 }

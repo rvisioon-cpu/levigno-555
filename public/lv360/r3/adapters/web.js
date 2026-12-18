@@ -123,7 +123,7 @@ export function web(e, list, $) {
     const current = m.landings.get(e.scene.id) || m.floors.get(e.scene.id)
     const display = el('div',content)
     display.className = 'lift-display'
-    const number = el('strong',display)
+    display.innerHTML = icon(glyph.lift)
     const info = el('div',display)
     const label = el('span',info)
     const detail = el('b',info)
@@ -132,28 +132,38 @@ export function web(e, list, $) {
     grid.setAttribute('role','group')
     grid.setAttribute('aria-label','Selecciona un piso')
     const board = elevatorPanel(p.floors, e.theme)
-    sheet.style.setProperty('--board-ratio', String(board.width / board.height))
     board.canvas.setAttribute('aria-hidden','true')
     grid.append(board.canvas)
     const caption = f => f.units?.join(' · ') || f.destination || f.name
+    let active, chosen
     function show(f, selected = false) {
-      number.textContent = f?.code || current?.code || '↕'
-      label.textContent = f ? f.name : current ? 'Piso actual' : 'Ascensor'
-      detail.textContent = f ? caption(f) : 'Elige un piso'
+      active = f
+      chosen = selected
+      const level = f || current
+      label.textContent = level ? 'Ascensor · ' + level.name : 'Ascensor'
+      detail.textContent = f ? caption(f) : 'Elige tu destino'
       board.paint(selected ? f.hall : current?.hall, null, f?.hall)
     }
+    const resize = new ResizeObserver(() => show(active, chosen))
+    resize.observe(grid)
+    sheet.addEventListener('close', () => resize.disconnect(), { once: true })
     show()
-    for (const { f, x, y } of [...board.cells].sort((a,b) => a.y-b.y || a.x-b.x)) {
+    for (const { f, x, y, w, h } of [...board.cells].sort((a,b) => a.y-b.y || a.x-b.x)) {
       const b = el('button',grid)
       b.style.left = x / board.width * 100 + '%'
       b.style.top = y / board.height * 100 + '%'
+      b.style.width = w / board.width * 100 + '%'
+      b.style.height = h / board.height * 100 + '%'
       b.dataset.floor = f.hall
-      b.setAttribute('aria-label', f.name+' · '+caption(f))
+      b.setAttribute('aria-label', f.name+' · '+caption(f)+(current === f ? ' · Piso actual' : ''))
       if (current === f) {
         b.setAttribute('aria-current','true')
         b.disabled = true
       }
-      b.onfocus = b.onpointerenter = () => { if (!content.inert) show(f) }
+      b.onfocus = () => { if (!content.inert) show(f) }
+      b.onpointermove = ev => {
+        if (ev.pointerType === 'mouse' && !content.inert && active !== f) show(f)
+      }
       b.onblur = b.onpointerleave = () => { if (!content.inert) show() }
       b.onclick = async () => {
         if (e.busy || b.disabled || content.inert) return

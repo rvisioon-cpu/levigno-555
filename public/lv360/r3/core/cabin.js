@@ -185,9 +185,9 @@ export function cabin(ctx, from, to, bearing) {
   const indicator = surface(840, 180),
     screen = wall(0, 0.829, -1.36, 0.95, 0.204, indicator.canvas, 27)
   screen.name = 'Indicador de piso'
-  const board = elevatorPanel(floors, theme)
+  const board = elevatorPanel(floors, theme, true)
   const { width, height, cells } = board
-  const keys = wall(1.093, 0, -1.35, 0.455, (0.455 * height) / width, board.canvas, 28)
+  const keys = wall(1.093, 0, -1.35, 0.53, (0.53 * height) / width, board.canvas, 28)
   keys.name = 'Botonera en cabina'
   const logo=surface(840,380)
   if(wordmark?.naturalWidth){
@@ -226,7 +226,7 @@ export function cabin(ctx, from, to, bearing) {
   keys.userData.action = (hit) => {
     if (keys.material.opacity < 0.95) return
     const u = hit.uv.x * width, v = (1 - hit.uv.y) * height
-    const item = cells.find(({ x, y }) => Math.hypot(u - x, v - y) < 62)
+    const item = cells.find(({ x, y, w, h }) => Math.abs(u - x) < w / 2 && Math.abs(v - y) < h / 2)
     if (item) {
       const id = item.f.hall
       queued = id === queued || id === to ? null : id

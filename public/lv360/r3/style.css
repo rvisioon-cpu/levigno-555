@@ -432,15 +432,6 @@ h3 {
 /* Botonera de pisos. El tamaño visual y la zona táctil se calculan por separado. */
 #sheet.lift-panel[open] {
   display: block;
-  width: min(372px, 94vw, max(288px, calc(94dvh * var(--proportion))));
-  max-height: 96dvh;
-  background: transparent;
-  border: 0;
-  box-shadow:
-    0 35px 86px #07050099,
-    0 8px 18px #11080090;
-  border-radius: 19px;
-  padding: 0;
   scrollbar-width: thin;
   backdrop-filter: none;
   animation: arrive 0.32s cubic-bezier(0.17, 0.76, 0.25, 1) both;
@@ -455,10 +446,6 @@ h3 {
     transform: none;
   }
 }
-#sheet.lift-panel::backdrop {
-  background: radial-gradient(ellipse at center, #14141440, #0b0805a6);
-  backdrop-filter: blur(11px) saturate(0.74);
-}
 .lift-panel .heading h2 {
   position: absolute;
   clip-path: inset(50%);
@@ -468,57 +455,14 @@ h3 {
 }
 .lift-panel #close {
   position: absolute;
-  right: 3%;
-  top: 0;
-  transform: translateY(calc(8vw * 0.1));
-  margin-top: 4px;
   z-index: 2;
-  color: #392e24;
-  font: 300 24px system-ui;
 }
 .lift-panel .heading {
   position: relative;
   z-index: 2;
 }
-.lift-panel #content {
-  padding: 0;
-  position: relative;
-  container-type: inline-size;
-}
-.lift-panel canvas {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-#sheet.lift-panel #content button {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  width: 19%;
-  aspect-ratio: 1;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0;
-  margin: 0;
-  background: transparent;
-  border-radius: 50%;
-  transition:
-    box-shadow 0.16s,
-    background 0.16s;
-}
 #sheet.lift-panel #content button:disabled {
   cursor: default;
-}
-#sheet.lift-panel #content button:is(:hover, :focus-visible, .chosen):enabled {
-  box-shadow:
-    0 0 15px var(--accent),
-    inset 0 0 0 2px var(--accent);
-  background: color-mix(in srgb, var(--accent) 11%, transparent);
-}
-#sheet.lift-panel #content button.chosen {
-  box-shadow:
-    0 0 22px var(--accent),
-    inset 0 0 0 4px var(--accent);
-  background: color-mix(in srgb, var(--accent) 28%, transparent);
 }
 #spots button.lift svg {
   width: 23px;

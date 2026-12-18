@@ -190,33 +190,48 @@ body.folded #mini>span{display:none}
 @media(max-width:540px){
   nav #compare span{padding-inline:13px;font-size:12px}
 }
-/* Selector del ascensor. El lienzo visible se comparte con la cabina. */
-#sheet.lift-panel[open]{
-  --board-height:min(690px,calc(94dvh - 86px),195vw);
-  width:max(266px,calc(var(--board-height) * var(--board-ratio)));max-width:96vw;max-height:98dvh;overflow:auto;
-  padding:0;border-radius:18px;box-shadow:none;background:transparent
+/* Ascensor de Livigno */
+#sheet.lift-panel[open] {
+  --rim:clamp(10px, 2.8dvh, 18px);
+  --head:clamp(52px, 12dvh, 70px);
+  width:min(382px, 92vw);
+  max-width:96vw;
+  max-height:98dvh;
+  background:linear-gradient(155deg,#14363d,#09262c 70%);
+  border:1px solid #eed7ac66;
+  box-shadow:0 18px 68px #01121780;
+  border-radius:24px;
+  padding:0 var(--rim) var(--rim);
+  overflow:auto;
 }
-#sheet.lift-panel .heading{height:0;padding:0;border:0;position:relative}
-#sheet.lift-panel #close{top:10px;right:10px;transform:none;margin:0;background:#ffffff12;color:white;border:var(--stroke);width:44px;height:44px;border-radius:50%}
-#sheet.lift-panel #close:is(:hover,:focus-visible){color:var(--sun);border-color:var(--sun)}
-#sheet.lift-panel #content{display:flex;align-items:center;gap:12px;flex-direction:column;container-type:normal;padding:0}
-#sheet.lift-panel .lift-display{
-  background:#0b292ff5;color:var(--paper);border:var(--stroke);
-  border-radius:18px;display:flex;gap:12px;align-items:center;
-  min-height:64px;width:100%;padding:8px 60px 8px 12px;text-align:left
+#sheet.lift-panel::backdrop {background:#03181d77;backdrop-filter:blur(7px)}
+#sheet.lift-panel .heading {height:0;padding:0;border:0;position:relative}
+#sheet.lift-panel #close {
+  top:calc(var(--head) / 2 - 22px);right:3px;transform:none;margin:0;
+  background:#ffffff08;color:white;border:var(--stroke);
+  width:44px;height:44px;border-radius:50%;
 }
-.lift-display strong{display:grid;place-items:center;width:46px;height:46px;background:#061f25;border:1px solid #f6cb8440;border-radius:12px;color:var(--sun);font:600 22px var(--font)}
-.lift-display span{display:block;font:600 10px var(--font);text-transform:uppercase;letter-spacing:.11em;color:var(--sun)}
-.lift-display b{display:block;white-space:nowrap;font:550 13px var(--font);margin-top:4px}
-#sheet.lift-panel .keypad{position:relative;flex:none;height:var(--board-height);width:calc(var(--board-height) * var(--board-ratio))}
-#sheet.lift-panel #content .keypad button{
-  display:block;position:absolute;width:28%;aspect-ratio:1;height:auto;min-width:0;min-height:0;
+#sheet.lift-panel #close:is(:hover,:focus-visible) {color:var(--sun);border-color:var(--sun)}
+#sheet.lift-panel #content {padding:0;container-type:normal}
+.lift-display {
+  color:var(--paper);display:flex;gap:13px;align-items:center;
+  height:var(--head);padding:0 50px 0 9px;text-align:left;
+}
+.lift-display svg {width:29px;fill:none;stroke:var(--sun);stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
+.lift-display span {display:block;font:650 10px var(--font);text-transform:uppercase;letter-spacing:.13em;color:var(--sun)}
+.lift-display b {display:block;font:550 clamp(14px,4vw,18px) var(--font);letter-spacing:-.02em;margin-top:4px}
+#sheet.lift-panel .keypad {
+  position:relative;width:100%;
+  height:clamp(264px,calc(95dvh - var(--head) - var(--rim) - 2px),min(396px,108vw));
+}
+#sheet.lift-panel canvas {display:block;width:100%;height:100%}
+#sheet.lift-panel #content .keypad button {
+  display:block;position:absolute;min-width:0;min-height:0;aspect-ratio:auto;
   transform:translate(-50%,-50%);margin:0;padding:0;border:none;background:transparent;
-  border-radius:50%;box-shadow:none;touch-action:manipulation
+  border-radius:12px;box-shadow:none;touch-action:manipulation;
 }
-#sheet.lift-panel #content .keypad button:focus-visible{outline:2px solid var(--sun);outline-offset:-2px}
-@media(orientation:landscape) and (min-width:510px) and (max-height:620px){
-  #sheet.lift-panel[open]{--board-height:94dvh;width:calc(var(--board-height) * var(--board-ratio) + 280px)}
-  #sheet.lift-panel #content{flex-direction:row;align-items:flex-start;gap:16px}
-  #sheet.lift-panel .lift-display{order:2;width:264px}
+#sheet.lift-panel #content .keypad button:focus-visible {outline:2px solid var(--sun);outline-offset:-2px}
+@media (max-height:350px) {
+  #sheet.lift-panel[open] {--rim:6px;--head:46px;border-radius:17px;max-height:100dvh}
+  .lift-display b {font-size:14px;margin-top:1px}
 }

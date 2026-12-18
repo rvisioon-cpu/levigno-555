@@ -403,24 +403,26 @@ const DirectionsPage = () => {
                     )}
 
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 w-full">
-                        {/* Mode Tabs */}
-                        <div className="flex bg-gray-100 rounded-lg p-1 shrink-0 self-start md:self-center">
-                            <button
-                                onClick={() => { setSearchMode('explore'); setChoosingPoint(false); setFilter(''); setIsPanelOpen(true); }}
-                                className={`px-4 py-1.5 rounded-md text-sm font-medium transition-all ${searchMode === 'explore' ? 'bg-white text-brand-orange shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
-                            >
-                                Explorar
-                            </button>
-                            <button
-                                onClick={() => { setSearchMode('directions'); setFilter(''); setIsPanelOpen(true); }}
-                                className={`px-4 py-1.5 rounded-md text-sm font-medium transition-all ${searchMode === 'directions' ? 'bg-white text-brand-orange shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
-                            >
-                                Cómo llegar
-                            </button>
-                        </div>
-
-                        
-                        {/* Search - Inline with subtitle */}
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setSearchMode(searchMode === 'explore' ? 'directions' : 'explore');
+                                setChoosingPoint(false);
+                                setFilter('');
+                                setOriginLocation(null);
+                                setDestination(null);
+                                setRouteStats(null);
+                                setRouteUnavailable(false);
+                                setSelectedName(null);
+                                setActiveLandmarkSlug(null);
+                                setIsPanelOpen(true);
+                            }}
+                            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-brand-orange px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-dark-orange"
+                        >
+                            {searchMode === 'directions'
+                                ? <><X size={16} /> Cerrar ruta</>
+                                : <><Navigation size={16} /> Cómo llegar</>}
+                        </button>
                         <div className="relative flex-1 w-full md:max-w-md">
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-orange" size={16} />
                             <input 
