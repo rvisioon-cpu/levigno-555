@@ -36,13 +36,19 @@ export default function AnalyticsTracker() {
     if (
       pathname.startsWith("/dashboard") ||
       pathname.startsWith("/login") ||
-      pathname.startsWith("/api")
+      pathname.startsWith("/api") ||
+      pathname.replace(/\/$/, "").startsWith("/recorridos/") ||
+      (pathname.replace(/\/$/, "") === "/recorridos" && (() => {
+        const url = new URL(window.location.href);
+        return url.searchParams.has("tourId") || url.searchParams.has("tour") || Boolean(url.hash);
+      })())
     ) {
       // If we had an active tracking session, close it when entering dashboard/etc.
       if (activeViewRef.current) {
         sendDuration(activeViewRef.current.id, activeViewRef.current.startTime);
         activeViewRef.current = null;
       }
+      lastTrackedPath.current = null;
       return;
     }
 
