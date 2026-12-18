@@ -4,6 +4,7 @@ import { getMedia } from "@/app/actions/media";
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import ToursDashboard from "@/components/dashboard/tours/ToursDashboard";
+import immersiveProject from "../../../../public/lv360/r3/showrooms/livigno/project.json";
 
 export default async function ToursPage() {
   const session = await auth();
@@ -63,13 +64,30 @@ export default async function ToursPage() {
   }));
 
   return (
-    <ToursDashboard 
+    <>
+      <details className="mb-6 rounded-lg border border-base-300 bg-base-100 p-4" open>
+        <summary className="cursor-pointer font-bold">Immersive Visioon · {immersiveProject.tours.length} recorridos instalados</summary>
+        <p className="mb-3 mt-2 text-sm">
+          Estos enlaces se leen del catálogo del visor público. Los registros editables del CMS se mantienen abajo por separado.
+        </p>
+        <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {immersiveProject.tours.map(({ id, name }) => (
+            <li key={id}>
+              <a className="link link-hover" href={`/recorridos/${encodeURIComponent(id)}`} target="_blank" rel="noopener noreferrer">
+                {name} ↗
+              </a>
+            </li>
+          ))}
+        </ul>
+      </details>
+      <ToursDashboard 
       initialTours={serializedTours} 
       units={serializedUnits} 
       media={serializedMedia}
       currentUser={{
         role: role
       }}
-    />
+      />
+    </>
   );
 }
