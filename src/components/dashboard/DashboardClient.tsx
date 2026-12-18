@@ -165,7 +165,7 @@ export default function DashboardClient({ initialStats, userRole }: DashboardCli
     },
     {
       title: "Visitas a recorridos 3D",
-      value: (stats.zonesBreakdown?.find((zone: { name: string; count: number }) => zone.name === "Recorridos 3D")?.count ?? 0).toLocaleString(),
+      value: (stats.confirmedTourVisits ?? 0).toLocaleString(),
       change: "Recorridos abiertos",
       icon: Eye,
       color: "text-violet-600",
